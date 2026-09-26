@@ -1,0 +1,13 @@
+{
+  "name": "gssc-it-club-website",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GSSC IT Club — main marketing website (Cloudflare Pages, static)",
+  "scripts": {
+    "dev": "wrangler pages dev .",
+    "deploy": "wrangler pages deploy ."
+  },
+  "devDependencies": {
+    "wrangler": "^3.90.0"
+  }
+}

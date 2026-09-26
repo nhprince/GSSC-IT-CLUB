@@ -1,0 +1,13 @@
+{
+  "name": "GSSC IT Club",
+  "short_name": "GSSC IT Club",
+  "description": "A brand-new, student-led technology community at Govt. Shaheed Suhrawardy College.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f5",
+  "theme_color": "#7f0206",
+  "icons": [
+    { "src": "/assets/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/assets/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
