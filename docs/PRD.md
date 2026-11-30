@@ -153,7 +153,7 @@ High-impact actions can require a second approver when club policy or the consti
 
 ## 5. Membership lifecycle
 
-The platform must distinguish four separate concepts:
+The platform must distinguish four separate concepts. The canonical active roster is stored separately from legacy registration submissions:
 
 1. Application: a student's request to join.
 2. Receipt acknowledgement: confirmation that the application reached the system.
@@ -486,7 +486,8 @@ Keep GSSC-IT-CLUB-REG read-only during transition; archive only after migration/
 - Unified app and repository foundation.
 - Safe D1 integration/migration approach.
 - Individual officer accounts and initial RBAC.
-- Active-member roster.
+- Active-member roster backed by a new canonical club_members table.
+- Bootstrap the initial roster from an officer-reviewed current member list using manual entry or validated CSV import; never import all legacy registration rows as active members.
 - Attendance session create/open, one-tap present, autosave, search/filter.
 - Close preview and absent finalization.
 - Manual correction with reason and audit.
