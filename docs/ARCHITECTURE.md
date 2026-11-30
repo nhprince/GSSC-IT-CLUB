@@ -195,11 +195,30 @@ Do not use the existing shared ADMIN_PASSWORD for the future account system. It 
 - Google sign-in may link to an existing account only after verified ownership checks.
 - Passkeys are an optional additional login method after onboarding.
 
-### 5.3 Authorization
+### 5.3 Authority hierarchy
+
+The system distinguishes permanent technical ownership from elected club leadership.
+
+**Platform Owner / Founder-Developer**
+- Bootstrap the initial verified developer-owner account as a permanent system-level Platform Owner.
+- This assignment is independent of officer terms and remains when the person is no longer President or Vice President.
+- The Platform Owner has all permissions across all modules, including confidential data, role/permission administration, account recovery, CMS publication, deployment settings, and audit access.
+- The Platform Owner can grant or revoke any permission to any user, including a granular permission, role bundle, scope, or time-limited assignment.
+- Ordinary admin screens and API operations must not allow another user to remove, demote, disable, or replace the Platform Owner assignment. Any ownership transfer/recovery uses a documented break-glass procedure and audit trail.
+
+**President and Vice President**
+- Seed both executive assignments with full club-administration authority by default.
+- Both have final authority over club operations and membership decisions.
+- Both can assign and revoke delegated club permissions for other users; all changes are audited.
+- Both can directly publish or schedule public CMS changes.
+- The Platform Owner remains the technical root owner; this does not erase the constitutional authority of the President and Vice President over club operations.
+
+### 5.4 Authorization and flexible RBAC
 
 Authentication establishes identity. Club RBAC establishes what the identity may do.
 
 Conceptual tables:
+- platform_owners (system-managed bootstrap owner; one initial root assignment)
 - role_definitions
 - permission_definitions
 - role_permissions
@@ -207,24 +226,27 @@ Conceptual tables:
 - delegations
 - authorization_scopes (or scoped assignment columns)
 
-Assignments include valid_from, nullable valid_until, assigned_by, scope, and status. A committee role can be limited to a term or department. A temporary acting role expires at the authorization layer.
+Assignments include valid_from, nullable valid_until, assigned_by, scope, and status. A committee role can be limited to a term, department, project, event, or module. A temporary acting role expires at the authorization layer. Permissions are not permanently hard-coded to a title; authorized administrators may grant individual permissions or bundles and revoke them at any time.
 
-Each protected route/action calls a central policy function, conceptually:
+Only the Platform Owner, President, and Vice President may grant/revoke broad club permissions. The Platform Owner can grant any permission. President/VP may delegate club operational permissions, but cannot modify or remove the immutable Platform Owner root assignment.
+
+Every protected route/action calls a central policy function, conceptually:
 - requirePermission(actor, "attendance.mark", context)
 - requirePermission(actor, "applications.approve", context)
+- requirePermission(actor, "cms.edit", context)
 - requirePermission(actor, "cms.publish", context)
 
 The UI can hide unavailable actions for usability, but server enforcement is authoritative.
 
-### 5.4 Policy examples
+### 5.5 Policy examples
 
-- An Attendance In-Charge can mark a session assigned to them.
-- An officer with attendance.override can amend a closed session with a reason.
-- A Membership Officer can review applications but may not be the final approver.
-- A CMS Editor can save drafts but cannot publish.
-- A Publisher can publish reviewed content but cannot read confidential applicant documents unless separately permitted.
-- A member reads only their own profile, attendance, and Digital ID.
-- A Platform Administrator does not automatically become the constitutional admission approver; technical power and club decision authority remain distinct.
+- An Attendance In-Charge can mark sessions within their assignment/scope.
+- An officer with attendance.override can amend any permitted session with a reason.
+- President and Vice President can approve or reject applications; a specific applications.approve delegation can grant the same decision permission to another officer.
+- A CMS Editor can design and save drafts but cannot publish or schedule public changes.
+- Only Platform Owner, President, or Vice President may publish/schedule public CMS content.
+- A member reads their own private profile and attendance; the members-only directory exposes only approved member-visible fields.
+- A Platform Owner can configure any module but cannot substitute for recording governance decisions; root actions are fully audited.
 
 ---
 
@@ -246,6 +268,7 @@ Let Better Auth manage the user, session, account, verification, and plugin sche
 | membership_events | Admission, activation, suspension, resignation, alumni transitions |
 | member_accounts | Link member record to Better Auth user |
 | member_media | Binary media and document metadata, one asset per row |
+| platform_owners | System-managed permanent developer-owner assignment |
 | role_definitions | Configurable roles |
 | permission_definitions | Named permissions |
 | role_permissions | Role-to-permission mapping |
@@ -258,6 +281,13 @@ Let Better Auth manage the user, session, account, verification, and plugin sche
 | officer_terms | Committee/office history |
 | committees | Club committees and departments |
 | officer_assignments | Person-to-office assignment |
+| member_directory_preferences | Member-visible profile fields and contact opt-ins |
+| projects | Club projects and team workspaces |
+| project_memberships | Member participation in project workspaces |
+| tasks | Shared work items and status |
+| task_assignments | Assigned member, due date, and completion state |
+| event_signups | Member event/workshop participation and volunteering |
+| member_requests | Member-originated resource, activity, or administrative requests |
 | cms_pages | Page identity, slug, status, metadata |
 | cms_page_revisions | Versioned Puck JSON and author |
 | notices | Public/member/internal notice records |
@@ -295,7 +325,8 @@ One approved application creates one canonical member and one application-to-mem
 - Roster snapshot stores member identity/department/session details needed to reproduce the historical register.
 - Present marks store server timestamp and actor ID.
 - Corrections append an attendance_events row with before/after values and reason.
-- Closing is a deliberate state transition with reconciliation preview and finalization event.
+- Closing is a deliberate state transition. On finalization, every roster entry still unmarked becomes absent; the finalization event records the count and actor.
+- Any authorized override can change a result for an operational reason, including after closure; it requires a reason and appends a before/after event.
 - Reopening is separately permissioned and audited.
 - Use request idempotency keys/unique constraints to handle browser retries.
 
@@ -329,20 +360,25 @@ D1 is suitable for small, tightly limited images, not a high-volume photo/video 
 
 ## 8. Attendance service architecture
 
+Attendance supports meetings, classes, training, workshops, seminars, orientations, competitions, project sessions, event duty, official representation, and configurable custom activity types. A session may target the complete active-member roster or a permitted committee, project team, training batch, or event-specific participant list. The selected roster is snapshotted.
+
 ### Create/open session
-Validate metadata; authorize creator; load active members; create stable roster snapshot; only expose an open session after the writes succeed.
+Validate metadata and category; authorize creator; load only eligible active members for the selected audience; create stable roster rows; only expose an open session after the writes succeed.
 
 ### Mark present
-Validate that session is open; verify the in-charge's scope; confirm member is in roster; insert/update the effective record; append an event; return server timestamp and counts.
+Validate that session is open; verify the in-charge's scope; confirm member is in the snapshot; insert/update the effective record; append an event; return server timestamp and counts.
 
 ### Correct mark
-Require attendance.override and non-empty reason; validate transition; update effective mark and append an event with previous status.
+Require attendance.override and a reason; validate transition; update effective mark and append an event with previous status. Platform Owner, President, and Vice President receive override authority by default. Other officers receive it through an explicit permission grant.
 
-### Close session
-Return preview of unmarked roster members. After client confirmation, server rechecks permission and current rows, marks only those still unmarked as absent, closes session, and records finalization. This avoids a stale preview overwriting concurrent updates.
+### Close/finalize session
+Show the count of unmarked entries as a preview. After the authorized in-charge confirms finalization, the server rechecks permissions and current rows, converts every still-unmarked entry to absent, closes the session, and records the finalization count, actor, and timestamp. This avoids stale previews overwriting concurrent updates. It is an explicit finalization operation, not a per-student review requirement.
 
 ### Reopen
-Require elevated permission and a reason. Preserve the original close event and append a reopen event. Subsequent corrections remain auditable.
+Require the relevant permission and a reason. Preserve the original close event and append a reopen event. Subsequent changes remain auditable.
+
+### Override after finalization
+An authorized officer may correct any effective status for any operational reason, including after closure. Require a reason, save the before/after values, append an event, and keep the original finalization history intact.
 
 The effective records answer "what is the current/final status?" Event history answers "how did it get there?" Do not try to reconstruct a reliable register from browser logs.
 
@@ -360,6 +396,9 @@ Puck stores structured page data; it is not an executable application-code repos
 - Draft/review/publish/schedule/rollback lifecycle.
 - Signed, expiring preview access for drafts.
 - CMS permissions separated from confidential member permissions.
+- Editors and delegated CMS users may create/edit drafts and prepare content but cannot publish or schedule.
+- Only the Platform Owner, President, and Vice President may publish/schedule public CMS changes directly.
+- Publication actions record the approving executive/owner and the exact revision released.
 
 ### Developer override
 
@@ -369,7 +408,13 @@ The AI Prompt Generator exports the relevant page schema, component API, design 
 
 ---
 
-## 10. Route and data security
+## 10. Member directory and work hub
+
+The directory is visible only to authenticated active members and authorized officers. It exposes an explicit allowlist such as display name, member number, department/session, skills/interests, team/committee participation, and optional member photo. Contact fields require separate member privacy settings. Sensitive application fields, identity documents, guardian contacts, date of birth, blood group, private contact data, and attendance history are excluded.
+
+Member workspaces use permission-scoped project/team membership. Tasks, task assignments, event signups, member requests, and project updates are separate records with actor/timestamp history. Members can see only the workspaces and records they are assigned or authorized to access.
+
+## 11. Route and data security
 
 - Server loaders/actions enforce authentication and permissions.
 - Public loaders query explicit public fields; never use SELECT * for public output.
@@ -386,7 +431,7 @@ The AI Prompt Generator exports the relevant page schema, component API, design 
 
 ---
 
-## 11. Automation and events
+## 12. Automation and events
 
 Do not make fragile background jobs the foundation of correctness.
 
@@ -410,7 +455,7 @@ Every automation has:
 
 ---
 
-## 12. CI/CD and deployment model
+## 13. CI/CD and deployment model
 
 GitHub Actions is authoritative. Do not enable a second independent Cloudflare Git auto-deploy pipeline for the same Worker.
 
@@ -484,7 +529,7 @@ Never put production runtime secrets in .dev.vars.example, PR logs, repository v
 
 ---
 
-## 13. Existing data migration and cutover
+## 14. Existing data migration and cutover
 
 ### Source data
 
@@ -518,7 +563,7 @@ The existing D1 binding in the registration repository is named DB, database nam
 
 ---
 
-## 14. Environments
+## 15. Environments
 
 | Environment | Purpose | Data |
 |---|---|---|
@@ -531,7 +576,7 @@ Never point preview Worker at production D1. Preview secrets/email integrations 
 
 ---
 
-## 15. Custom-domain cutover
+## 16. Custom-domain cutover
 
 1. Deploy Worker to a temporary workers.dev URL.
 2. Test public/protected routes.
@@ -548,7 +593,7 @@ The custom-domain configuration must be confirmed in Cloudflare dashboard; GitHu
 
 ---
 
-## 16. Observability and incident readiness
+## 17. Observability and incident readiness
 
 - Structured logs with request ID, route, actor ID when available, and outcome.
 - Never log passwords, cookies, secrets, ID-document payloads, or unnecessary personal details.
@@ -560,7 +605,7 @@ The custom-domain configuration must be confirmed in Cloudflare dashboard; GitHu
 
 ---
 
-## 17. Key risks
+## 18. Key risks
 
 | Risk | Mitigation |
 |---|---|
@@ -575,7 +620,7 @@ The custom-domain configuration must be confirmed in Cloudflare dashboard; GitHu
 | PR affects production data | Isolated preview DB and no production secrets in PR jobs |
 | Code rollback conflicts with schema | Expand/contract migration and forward-fix policy |
 
-## 18. Architecture acceptance checklist
+## 19. Architecture acceptance checklist
 
 - [ ] One Worker serves public site, registration, portal, and admin.
 - [ ] No public route retrieves private applicant/member fields.
