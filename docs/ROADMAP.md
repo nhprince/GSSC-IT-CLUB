@@ -1,220 +1,283 @@
 # GSSC IT Club Platform — Delivery Roadmap
 
-**Status:** Proposed sequence; this is not a delivery-time estimate.  
-**Delivery rule:** Ship small, verifiable stages. No phase may weaken the existing live registration service.
+**Status:** Approved planning direction; phased delivery, no emergency deadline  
+**Canonical repository:** nhprince/GSSC-IT-CLUB  
+**Production domain:** gssc-it-club.stuckstudio.com
 
 ---
 
-## Guiding strategy
+## Delivery philosophy
 
-Use one canonical repository and one domain, but do not merge the old source folders blindly. The target is a new unified application with explicit domain boundaries. The current public page and registration/admin workflows are source material to migrate, not the long-term architecture.
+This is a long-term club operating platform, not an emergency attendance patch. Build it deliberately, one dependable layer at a time. The goal is a complete and maintainable system, not the fastest possible launch.
 
-The canonical repository is nhprince/GSSC-IT-CLUB because it owns the intended public domain. GSSC-IT-CLUB-REG remains intact until its data, deployment, and routes are safely migrated.
+Use one canonical repository and one production application. Do not merge the legacy source folders blindly. The current public site and registration/admin workflows are reference implementations to migrate into the new architecture.
 
-## Phase 0 — Planning, access, and safety baseline
+The canonical repository is \`GSSC-IT-CLUB\` because it owns the intended public domain. \`GSSC-IT-CLUB-REG\` remains live and recoverable until data, routes, and deployment are safely migrated and verified.
 
-**Outcome:** An implementation contract before production data is touched.
+All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNANCE-DECISIONS.md).
 
-- [x] Inspect GitHub repositories and current structures.
-- [x] Inspect registration/admin routes, database schema, and authentication.
-- [x] Inspect Khata CI/CD workflow patterns.
+## Phase 0 — Planning, policy, and recovery baseline
+
+**Outcome:** Shared understanding of the product and a verified path to protect existing production data.
+
+- [x] Inspect both GSSC repositories and current source structure.
+- [x] Inspect registration/admin routes, legacy schema, authentication, photos, and email workflows.
+- [x] Inspect Khata CI/CD patterns for build gates and deployment safety.
 - [x] Select canonical repository and target architecture.
-- [x] Record PRD, architecture, and roadmap.
-- [ ] Confirm governance/policy decisions in PRD.
-- [ ] Verify Cloudflare account, D1 database, Pages projects, domain config, and GitHub Actions permissions in dashboards.
-- [ ] Determine current D1 row counts/storage use and verify backup/export.
-- [ ] Confirm whether D:\Workspace\GSSC-IT-Club contains newer uncommitted files not present in GitHub.
-- [ ] Create issue/milestone breakdown and branch strategy.
+- [x] Create PRD, architecture, and phased roadmap.
+- [x] Record user-approved executive authority, platform-owner, flexible permission, attendance, CMS, directory, and delivery decisions.
+- [ ] Review the platform authority model against the club constitution and advisor-approved governance requirements before enabling it in production.
+- [ ] Verify Cloudflare account, D1 database, Pages projects, custom domain, runtime bindings, and GitHub Actions permissions in their dashboards.
+- [ ] Measure current production D1 row counts and storage use; create and verify a secure backup/export.
+- [ ] Verify image/photo retrieval from the live source before migration.
+- [ ] Check whether \`D:\\Workspace\\GSSC-IT-Club\` contains uncommitted/local-only code not present in GitHub.
+- [ ] Break the roadmap into GitHub issues/milestones.
 
-**Exit criteria:** Officers agree on admission authority, attendance scope/close rule, initial role assignments; current data has a verified recovery path.
+**Exit criteria:** Existing production data is recoverable; project access and deployment constraints are known; governance policies are documented and reviewed.
 
-## Phase 1 — Unified application skeleton
+## Phase 1 — Unified application foundation
 
-**Outcome:** Deployable, testable Worker without replacing production domain yet.
+**Outcome:** A deployable, testable Worker application that does not replace the production site yet.
 
-- Scaffold React Router v8 + TypeScript + Cloudflare Vite plugin.
-- Configure Workers Static Assets and Wrangler.
-- Add shared layout, route boundaries, error handling, tokens, and typed bindings.
-- Add local D1 and synthetic fixtures.
-- Add health/version endpoint.
-- Add Vitest, Worker integration tests, Playwright, lint, format, strict TypeScript.
-- Add PR CI and preview workflow with isolated data.
-- Add deployment docs and runtime secret inventory.
-- Deploy to a temporary Worker/preview URL.
+- Scaffold React Router v8, React, TypeScript, and Cloudflare Vite integration.
+- Configure Cloudflare Workers Static Assets and Wrangler.
+- Establish a strict TypeScript baseline and shared validation conventions.
+- Create the application shell, route boundaries, error handling, logging, and health/version endpoint.
+- Establish one professional design system: tokens, typography, spacing, colors, components, responsive layouts, and accessibility rules.
+- Configure local D1 and synthetic fixtures.
+- Add unit, integration, and browser-test infrastructure.
+- Add PR CI, protected preview deployment, and isolated preview data.
+- Add production deployment workflow but do not enable domain cutover.
+- Deploy to a temporary Worker/preview URL and verify the health route.
 
-**Exit criteria:** Skeleton builds/tests/deploys at a temporary URL and has no production DB/domain dependency.
+**Exit criteria:** The application builds and deploys to a temporary URL; tests are automated; no production database/domain dependency exists yet.
 
-## Phase 2 — Emergency attendance MVP (P0)
+## Phase 2 — Identity, executive authority, permissions, and audit
 
-**Outcome:** The club can run a real attendance session through the unified app.
+**Outcome:** A dependable account and authority foundation used by every later module.
 
-### Eligible roster bootstrap
-- Create a canonical club_members table without renaming or modifying the existing legacy members table.
-- Populate the first roster only from an officer-reviewed list of currently recognized active members; support manual entry and validated CSV import.
-- Require the importing officer to confirm the roster source and record the import as an audited operation.
-- Never bulk-import all legacy registration submissions as active members.
+- Integrate Better Auth with D1 for individual accounts, email/password, recovery, verification, sessions, and revocation.
+- Bootstrap the developer-owner account as permanent Platform Owner through a controlled setup procedure.
+- Seed the President and Vice President as executive administrators with full club administration authority.
+- Separate permanent technical ownership from elected committee terms.
+- Implement the configurable permission catalogue and role-to-permission mapping.
+- Support individual permission grants, role bundles, module scope, committee/project/event scope, start/end dates, delegation, and revocation.
+- Restrict broad permission assignment to Platform Owner, President, and Vice President.
+- Prevent normal UI/API operations from removing or demoting the Platform Owner root assignment.
+- Implement a shared server-side authorization guard used by every protected loader/action.
+- Implement append-only audit events for authentication/security events, role changes, sensitive reads/exports, edits, approvals, overrides, and publishing.
+- Provision the initial officer accounts through a documented, secure process.
+- Add permission-matrix and privilege-escalation tests.
 
-### Database and backend
-- Add attendance session, roster snapshot, attendance record, attendance event, and minimal audit schemas.
-- Add session create/open, roster snapshot, mark present, correction, close preview, finalize, reopen, list, and report actions.
+**Exit criteria:** Individual accounts work; root owner and executive privileges are seeded correctly; delegated permissions are enforced on the server; sensitive actions are attributable and auditable.
+
+## Phase 3 — Canonical member roster, directory, and member work hub
+
+**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members.
+
+### Canonical roster
+- Create a new \`club_members\` table for admitted/recognized active members.
+- Keep the legacy registration table untouched at this stage.
+- Populate the initial roster only from an officer-reviewed current member list using manual entry or validated CSV import.
+- Record roster source, importing officer, import timestamp, and reconciliation result.
+- Never bulk-import every legacy registration row as an active member.
+- Add membership states such as active, suspended, resigned, expired, and alumni.
+
+### Member accounts and directory
+- Invite verified current members to activate individual accounts.
+- Provide email/password login and account recovery.
+- Link each account to exactly the permitted member record.
+- Add a members-only searchable directory.
+- Show only approved directory fields (display name, member number, department/session, interests/skills, team/committee and optional photo).
+- Give members privacy controls for any contact information that may be shown to other authenticated members.
+- Exclude private contact, guardian, address, date of birth, blood group, identity documents, and attendance history from directory results.
+
+### Member work hub
+- Personal dashboard for assigned tasks, deadlines, notices, and upcoming sessions.
+- Committee and project workspaces.
+- Task assignments, progress updates, comments/notes, and submission links.
+- Workshop/event volunteer sign-ups and participation.
+- Member requests: activity reports, equipment/resource requests, and absence explanations.
+- Permission-aware access to agendas, approved minutes, and relevant internal resources.
+
+**Exit criteria:** Only reviewed active members appear in the directory; accounts are correctly linked; private member fields cannot leak; a member can see and complete assigned work within their workspace permissions.
+
+## Phase 4 — Attendance and participation management
+
+**Outcome:** A comprehensive attendance module for all club activities, not just a one-off emergency register.
+
+### Session types
+- Regular and executive meetings.
+- General meetings.
+- Classes and training sessions.
+- Workshops, seminars, and orientations.
+- Competitions and official representation.
+- Project work sessions.
+- Event participation and event-duty assignments.
+- Configurable custom session types.
+
+### Backend and record model
+- Add session, roster snapshot, effective attendance record, and attendance event tables.
+- Support full-roster or scoped audiences such as a committee, project team, training batch, or event participant list.
+- Snapshot the eligible roster when a session starts.
 - Enforce unique session/member records and idempotent writes.
-- Authorize every operation server-side.
-- Store actor and server timestamp for every action.
+- Store actor, server timestamp, source, and relevant session/member context.
+- Maintain current effective status separately from immutable event history.
 
-### Officer access
-- Implement individual officer accounts and minimum RBAC needed for attendance.
-- Provision first authorized accounts manually through a secure setup procedure.
-- Do not expose live attendance writes under one shared admin password.
+### Attendance workflow
+- Create and open a session with title, category, date/time, location, audience, and in-charge.
+- Mobile-first roster with search, filters, and one-tap Present.
+- Visible saved/saving/failed states.
+- Statuses: unmarked, present, late, absent, excused.
+- Undo/correction while open, subject to permission.
+- On finalization, every remaining unmarked member automatically becomes absent.
+- Show a reconciliation summary with unmarked-to-absent count before finalization.
+- Allow authorized authorities to override any mark for any operational reason, including after closure, with a required reason and audit event.
+- Reopening a finalized session is separately permissioned and audited.
+- Provide member attendance history, session reports, CSV export, and print-friendly registers.
 
-### Interface
-- Attendance dashboard with sessions and status.
-- Create-session flow.
-- Mobile-first roster.
-- Search by name/member ID; department/year filters.
-- One-tap Present with saved/saving/error states.
-- Counts and unmarked preview.
-- Close/finalize flow.
-- Correction dialog with reason.
-- Printable register and CSV export.
+### Testing and usability
+- Test on mobile and desktop.
+- Test duplicate taps, retries, concurrent writes, stale close previews, and network failure.
+- Test that applicant records are excluded from active rosters.
+- Test that unauthorized users cannot read or alter registers.
+- Test that post-close overrides preserve original history.
+- Keep a printable/manual fallback for service/network outages.
 
-### Tests
-- In-charge can mark and refresh.
-- Duplicate requests cannot create duplicate records.
-- Unauthorized account cannot mark attendance.
-- Unapproved application is not in the roster.
-- Closed-session correction needs permission and reason.
-- Final report matches audit history.
+**Exit criteria:** The module reliably handles meetings, classes, events, and all configured activity types; refresh/retries do not lose or duplicate records; finalization and override history are reproducible.
 
-**Exit criteria:** Mobile and desktop end-to-end tests pass; an authorized club officer signs off; one real session can be operated without data loss. Keep legacy registration live until the later migration/cutover phase.
+## Phase 5 — Applications, admission, and canonical membership lifecycle
 
-## Phase 3 — Applications and canonical membership
+**Outcome:** New applicants move through a clear human-approved process into the active member directory.
 
-**Outcome:** Applications and admitted members become separate records.
-
-- Design additive migration from legacy applicant table to applications.
-- Preserve source IDs, submission timestamps, acknowledgement-email state, and photo references.
-- Move base64 photos into media rows; validate type/size/checksum/retrieval.
-- Add application states and review history.
-- Add duplicate detection and pagination.
+- Add application review states and application decision history.
+- Separate application receipt email state from approval/admission state.
+- Add duplicate detection, pagination, and scoped access to private application fields.
+- Preserve the current six-step registration flow and camera/photo experience where appropriate.
 - Add one-click Approve & Activate Member.
-- Add manual member creation with reason/source.
-- Add suspension/resignation/archive with audited state changes.
-- Add member number allocation and member-account relationship.
-- Split email receipt status from admission decision.
-- Keep pending/rejected applicants out of member services and attendance.
+- President and Vice President are final approvers by default.
+- The Platform Owner can delegate granular application permissions; an explicitly authorized officer may review/recommend or approve within their assignment.
+- Add manual member creation with source and reason.
+- Allocate unique non-recycled member numbers.
+- Link each approved application to exactly one canonical member.
+- Add single-use account invitations after admission.
+- Add suspension, resignation, expiry, alumni, and correction workflows with audit history.
 
-**Exit criteria:** Application/media counts reconcile; no applicant is accidentally admitted; repeat approval cannot duplicate members; new admissions create canonical active records.
+### Legacy registration migration
+- Back up and verify the current D1 dataset.
+- Test an additive migration against a sanitized copy.
+- Move legacy application submissions into the new applications table.
+- Map legacy confirmation status to receipt-email delivery state only.
+- Move base64 images into separate constrained media records and verify checksum/retrieval.
+- Reconcile source and destination row/media counts.
+- Never infer final membership from legacy confirmation-email status.
+- Preserve old data and identifiers until the new workflow is verified.
 
-## Phase 4 — Unified public site and production cutover
+**Exit criteria:** Every applicant has a clear state; only authorized approval creates an active member; migration reconciles; invitations and member accounts work without duplicate records.
 
-**Outcome:** Main domain serves the unified app.
+## Phase 6 — Unified public website, registration, and production cutover
 
-- Migrate landing sections, logo, favicon, metadata, and factual copy.
-- Replace external registration-domain links with internal /register.
-- Rebuild six-step registration with typed state and server validation.
-- Preserve camera capture/upload and compression where useful.
-- Add registration rate limits, abuse controls, duplicate detection, and clear receipt email.
-- Add public notices/activities projections.
-- Update email sender links to canonical domain.
-- Deploy/test under temporary URL.
-- Rehearse D1 migration and production smoke tests.
-- Cut gssc-it-club.stuckstudio.com to the new Worker.
-- Redirect old registration hostname to /register.
-- Keep legacy repos/deployments recoverable during the observation period.
+**Outcome:** The primary domain serves the single unified system.
 
-**Exit criteria:** Main site, registration, email links, applications, and attendance work through one deployment and one data source.
+- Migrate current landing page copy, sections, design assets, logo, favicon, metadata, and SEO.
+- Keep the recognizable club brand while applying the unified design system.
+- Replace external registration links with internal \`/register\`.
+- Make registration, public notices, activities, and contact content part of the same application.
+- Verify form validation, abuse controls, duplicate detection, acknowledgement email, and data privacy.
+- Test all public/private route boundaries and member/admin flows at a temporary URL.
+- Rehearse D1 migration and rollback/forward-fix procedures.
+- Confirm production bindings, secrets, domain configuration, and deployment permissions.
+- Move \`gssc-it-club.stuckstudio.com\` to the new Worker only after sign-off.
+- Redirect the old registration hostname to \`/register\` after verifying legacy email/photo links and bookmarks.
+- Keep the old deployment and repository recoverable during an observation period.
 
-## Phase 5 — Accounts, roles, Digital ID
+**Exit criteria:** The primary domain, registration, member system, attendance, and admin modules work through one deployment and one database source of truth.
 
-**Outcome:** Each officer and admitted member has an account appropriate to their authority.
+## Phase 7 — CMS, notices, and notifications
 
-- Integrate Better Auth with D1.
-- Add invitations and email verification.
-- Configure email/password for officers and members.
-- Add optional Google sign-in after verified-account linking tests.
-- Add session/device management, revocation, password reset, and disablement.
-- Add role definitions, permission catalogue, time-bounded assignments, delegation.
-- Add role/authority management UI and history.
-- Add member portal and self-service profile.
-- Add Digital ID, public random QR verification, and revocation.
-- Add personal attendance history.
+**Outcome:** Authorized people manage public pages and announcements without routine code deployments.
 
-**Exit criteria:** No shared operational password; role changes are enforced server-side; Google cannot claim another member's record; QR page exposes public-safe fields only.
+- Integrate Puck with a controlled club component registry.
+- Import current landing content into CMS-managed page revisions.
+- Add drag/drop visual editing, reusable blocks, responsive previews, and templates.
+- Add constrained freeform/canvas-style layout options supported by the component system.
+- Add safe Developer Override for approved CSS/component configuration only.
+- Add AI Prompt Generator and Copy Prompt feature for coding agents.
+- Add page history, drafts, preview, review, publish, scheduling, and rollback.
+- Allow editors to design and prepare drafts.
+- Reserve publication/scheduling authority to Platform Owner, President, and Vice President.
+- Add public/member/officer notices, announcement banners, popups, audience rules, expiry, and acknowledgement.
+- Add in-app notifications and Resend email delivery status, retries, and deduplication.
 
-## Phase 6 — CMS and notices
+**Exit criteria:** Editors can prepare and preview; executive/owner can approve and publish; published content is versioned and recoverable; no arbitrary CMS script executes on public pages.
 
-**Outcome:** Authorized officers publish public content without code deployments.
+## Phase 8 — Official office, governance, and records
 
-- Integrate Puck with controlled club component registry.
-- Import current landing content into CMS data.
-- Add page draft/review/publish/schedule/rollback.
-- Add version history and preview links.
-- Add notice types, popup/banner controls, priority, audience, scheduling, expiry, acknowledgement.
-- Add notification inbox and Resend delivery status.
-- Add constrained Code Override for trusted technical admins.
-- Add AI Prompt Generator / Copy prompt for component-level coding requests.
+**Outcome:** Formal club administration is traceable and organized.
 
-**Exit criteria:** CMS editor can draft/preview a page, publisher can approve/publish, rollback restores earlier revision, and arbitrary scripts cannot be injected.
+- Current and historical officer/committee registry.
+- Officer terms, vacancies, acting appointments, delegation, and handover.
+- Advisor registry and scoped oversight access.
+- Meeting calendar, agenda, attendance, minutes, decisions, resolutions, and action items.
+- Official document registry for letters, circulars, applications, minutes, resolutions, approvals, and templates.
+- Document numbers, classification, versions, review, approval, retention, and access history.
+- Print/PDF-ready official document templates.
+- Activity, workshop, project, task, and committee operations.
+- Equipment/inventory register and checkout/return.
+- Optional room, projector, lab, and resource booking request workflow.
 
-## Phase 7 — Official office and records
+**Exit criteria:** Official workflows can be traced from request/draft through review and approval to an archived record; historical officer actions remain attributable.
 
-**Outcome:** Formal club administration becomes traceable.
+## Phase 9 — Advanced automation and integrations
 
-- Officer/committee registry with terms and handover.
-- Advisor registry with scoped access.
-- Meeting calendar, agendas, minutes, resolutions, and action items.
-- Official document register with numbering, classification, review, approval, versioning, retention.
-- Templates and print/PDF-ready outputs.
-- Activity, workshop, project, and committee/task management.
-- Controlled reports and audit search.
-- Optional resource/equipment booking.
-
-**Exit criteria:** Official workflows move from draft/request through approval to archived record; historical office-holder actions remain attributable.
-
-## Phase 8 — Advanced operations
-
-**Outcome:** Reduce repetitive work without removing accountability.
+**Outcome:** Reduce repetitive work without removing human accountability.
 
 - Optional passkeys.
-- PWA/offline attendance draft queue with conflict resolution and visible sync.
-- QR event check-in as an additional signal, not a replacement for officer-controlled attendance.
+- PWA and offline attendance draft queue with explicit sync/conflict handling.
+- QR event check-in as a supplement to the officer-managed register.
 - Web push and notification preferences.
-- Calendar integration and recurring schedules.
-- Equipment/inventory and resource reservations.
-- Advanced attendance/member analytics.
+- Calendar integration and recurring activity schedules.
+- Advanced member, activity, and attendance analytics.
 - Bangla localization.
-- Finance/budget/ledger only after written approval rules, dual-control, and retention rules are agreed.
+- Resource/equipment booking enhancements.
+- Finance/budget/ledger only after written approval, separation-of-duties, and retention policies are ratified.
+- Durable queues/cron automation for scheduled publishing, reminders, invitation expiry, retries, and cleanup when justified by actual usage.
 
-**Exit criteria:** Every automation has owner, permission boundary, retry/failure path, audit trail, and tested manual override.
+**Exit criteria:** Each automation has an owner, permission boundary, idempotency/deduplication, retry/failure path, human-visible status, audit trail, and manual override.
 
 ---
 
-## Delivery rules
+## Delivery and safety rules
 
-1. Never implement every module in one giant branch/release.
-2. Each phase starts with acceptance criteria and a data-impact review.
-3. Use short-lived feature branches and pull requests.
-4. No direct production schema changes outside reviewed migrations.
-5. Keep migrations additive and reversible where possible.
-6. Never use real student data in automated tests.
-7. Every high-impact action gets permission tests and audit tests.
-8. Every production release gets a deployment summary and smoke-test result.
-9. Update documentation with schema and code changes.
-10. Do not archive the legacy registration repository until migration/cutover sign-off.
+1. No emergency deadline; prioritize correctness and continuity over speed.
+2. Never implement every module in one giant branch/release.
+3. Every phase starts with acceptance criteria, a data-impact review, and permission tests.
+4. Use short-lived feature branches and pull requests.
+5. No direct production schema changes outside reviewed migrations.
+6. Migrations are additive and tested against sanitized representative data.
+7. Never use real student data in automated tests, previews, or GitHub artifacts.
+8. Every high-impact action has server-side authorization and audit coverage.
+9. Production deployment runs only after all required checks pass.
+10. Production migrations are ordered and never use destructive schema initialization.
+11. Every production release has a deployment summary and HTTP smoke-test result.
+12. Keep the old registration repository/deployment until migration and cutover are explicitly signed off.
 
 ## First implementation tickets
 
 1. PLAT-001 — Scaffold React Router/TypeScript Worker and local D1.
-2. PLAT-002 — Establish design tokens, layouts, accessible UI primitives.
-3. PLAT-003 — Implement audit-event service and shared authorization interface.
-4. SEC-001 — Initial individual officer authentication and attendance RBAC.
-5. MEM-001 — Create canonical club_members roster and manual/CSV bootstrap.
-6. PLAT-004 — Design/apply attendance schema migrations to local D1.
-7. ATT-001 — Create/open attendance session with roster snapshot.
-8. ATT-002 — Mobile roster and one-tap present.
-9. ATT-003 — Manual correction, reason capture, event history.
-10. ATT-004 — Reconcile unmarked roster and finalize session.
-11. ATT-005 — Session register, CSV export, print view, acceptance tests.
-12. CI-001 — Required CI and guarded Worker deployment pipeline.
+2. PLAT-002 — Establish shared design tokens and accessible UI primitives.
+3. CI-001 — Required CI, isolated previews, guarded Worker deployment, and smoke tests.
+4. SEC-001 — Better Auth integration and individual account lifecycle.
+5. SEC-002 — Permanent Platform Owner bootstrap and President/VP executive assignments.
+6. SEC-003 — Flexible RBAC, scoped grants/delegation, revocation, and permission tests.
+7. AUD-001 — Append-only audit event service and protected history views.
+8. MEM-001 — Canonical club_members roster and reviewed manual/CSV bootstrap.
+9. MEM-002 — Member invitations, members-only directory, and privacy controls.
+10. WORK-001 — Member tasks, project/team workspaces, event sign-ups, and member requests.
+11. ATT-001 — Session types, audience selection, and stable roster snapshots.
+12. ATT-002 — Mobile attendance roster and one-tap present.
+13. ATT-003 — Corrections, reason capture, override permissions, and event history.
+14. ATT-004 — Unmarked-to-absent finalization and audited reopening.
+15. ATT-005 — Attendance reports, CSV/print export, and end-to-end tests.
 
-Ticket order may change if authentication must land before the first attendance UI. Server-side authorization must exist before live attendance writes are exposed.
+Ticket order is subject to dependency review. The key rule is that individual authentication, server-side permissions, a verified active roster, and audit logging must exist before the attendance module is used operationally.
