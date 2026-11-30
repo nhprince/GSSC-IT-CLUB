@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gssc-it-club-platform-preview",
+  "name": "gssc-it-club-platform-local",
   "main": "./workers/app.ts",
   "compatibility_date": "2026-12-01",
   "observability": {
@@ -13,5 +13,14 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "./migrations"
     }
-  ]
+  ],
+  "env": {
+    "preview": {
+      "name": "gssc-it-club-platform-preview",
+      "workers_dev": true,
+      "vars": {
+        "APP_ENV": "preview"
+      }
+    }
+  }
 }
