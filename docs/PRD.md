@@ -516,48 +516,59 @@ Keep GSSC-IT-CLUB-REG read-only during transition; archive only after migration/
 ## 16. Release priorities
 
 ### P0 — Unified platform foundation
-- Unified repository, Workers application skeleton, and shared design system.
-- Safe D1 integration/migration approach and a tested backup/restore plan.
-- Individual accounts, platform-owner bootstrap, flexible RBAC, and audit-event foundation.
+- Canonical repository and Cloudflare Workers application skeleton.
+- Shared design system and accessible UI primitives.
+- Safe D1 environment setup, migration approach, and tested backup/restore plan.
+- Strict TypeScript, automated tests, isolated previews, and guarded GitHub Actions CI/CD.
+
+### P1 — Identity, executive authority, and audit
+- Individual accounts and session lifecycle.
+- Permanent Platform Owner bootstrap.
+- President and Vice President executive assignments.
+- Flexible, scoped, time-bounded RBAC and permission delegation.
+- Append-only audit-event foundation and permission tests.
+
+### P2 — Canonical roster and member work hub
 - Canonical active-member roster backed by club_members.
 - Reviewed manual/CSV roster bootstrap; never infer membership from legacy registration submissions.
-- Guarded GitHub Actions CI/CD and isolated previews.
+- Member invitations and authenticated accounts.
+- Members-only directory with privacy controls.
+- Committee/project workspaces, tasks, event sign-ups, and member requests.
 
-### P1 — Attendance and member operations
-- Attendance sessions across meetings, classes, workshops, training, competitions, project work, and all official events.
-- One-tap present, autosave, search/filter, roster snapshots.
+### P3 — Attendance and participation management
+- Attendance sessions for meetings, classes, workshops, training, competitions, project work, and all official events.
+- One-tap present, autosave, search/filter, and roster snapshots.
 - At finalization, unmarked entries become absent; authorized authorities can override for any reason with an audit record.
 - Attendance summary, CSV/print register, and member attendance history.
-- Foundational member directory and work hub.
 
-### P2 — Membership lifecycle and accounts
+### P4 — Membership lifecycle and application migration
 - Application review queue.
-- Receipt email separated from approval.
-- Approve & activate.
-- Member number, invitation, login, profile, Digital ID, QR.
-- Member attendance history.
+- Receipt email separated from admission decision.
+- President/VP final approval by default, with explicit permission delegation.
+- Approve & activate workflow, member number, invitation, profile, Digital ID, and QR.
+- Safe legacy application and photo migration.
 - Officer roster and terms.
 
-### P3 — Public publishing
+### P5 — Unified public website, CMS, and notices
 - Unified public site and registration.
-- Notices/popups.
-- Puck CMS, revisions, preview, review/publish, rollback.
-- In-app/email notifications.
+- Puck CMS, reusable blocks, revisions, preview, review, executive/owner publish, and rollback.
+- Notices, popups, banners, scheduled publishing, and notifications.
+- AI implementation prompt generator for trusted development workflows.
 
-### P4 — Office operations
+### P6 — Office operations
 - Meeting records, minutes, resolutions, action items.
 - Official document registry and templates.
 - Events, workshops, committees, projects/tasks.
-- Reports, controlled exports, retention.
+- Reports, controlled exports, retention, and audit search.
 
-### P5 — Advanced systems
+### P7 — Advanced systems
 - Optional passkeys.
 - PWA/offline attendance queue with explicit sync/conflict handling.
 - QR check-in as supplement, not sole attendance mechanism.
 - Web push.
 - Resource/equipment booking.
 - Finance module after approval controls.
-- Bangla localization, analytics, calendar integrations.
+- Bangla localization, analytics, and calendar integrations.
 
 ## 17. First attendance release acceptance criteria
 
