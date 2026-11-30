@@ -319,3 +319,41 @@ These are not unresolved product preferences; they are implementation prerequisi
 - Review the permission model and any relevant constitutional/advisor approval requirements before using it as the official authority register.
 - Agree on data-retention periods for ID-document photographs and confidential documents.
 
+
+
+---
+
+## 12. Additional product decisions — polls, admissions, communications, and data lifecycle
+
+These are approved product-direction decisions for planning and implementation. They remain subject to the college's applicable rules, advisor review, and any formal club policy required before production use.
+
+### 12.1 Member polls
+- Authorized users may prepare polls, but publication requires approval by the President or Vice President.
+- Approved polls may appear in the authenticated member feed and be distributed using a shareable link.
+- A share link does not bypass sign-in or eligibility checks for member-only voting.
+- Default voting rule is one vote per eligible active member.
+- Polls may be anonymous or named, with the mode and result visibility disclosed before voting.
+- Polls are advisory by default. A binding/formal vote needs separately approved electorate, quorum, tie, and certification rules.
+
+### 12.2 Application and admission workflow
+- Registration submissions are applications only; applicants are not members.
+- The application process supports review, optional registration-fee collection/verification, optional viva/interview, and a distinct final admission decision.
+- Payment does not guarantee admission. Viva invitation/completion does not itself grant membership.
+- After final approval, the system sends an account-creation invitation through a secure, single-use, expiring link.
+- Only successful redemption creates/activates the member account. Applicant, payment, admission, invitation, and account states remain separate and auditable.
+
+### 12.3 Official communications
+- Email templates are editable through a dedicated CMS-integrated workspace with versioning, safe variables, preview, and executive/owner approval before activation.
+- Outbound email must support provider abstraction, multiple configured provider accounts/keys, delivery tracking, and safe retries/failover. Resend is an initial provider, not a permanent lock-in.
+- Receiving official domain email is a separate integration requiring verified inbound routing/mailbox support; it is not assumed to be included with outbound email sending.
+- A simple internal messaging system for active members and permissioned groups is part of the product direction. Privacy, moderation, retention, and access boundaries must be designed before launch.
+
+### 12.4 Storage hygiene and cleanup
+- The platform must monitor D1/media use, enforce upload quotas, and alert before capacity limits are reached.
+- Automated cleanup may expire temporary tokens, abandoned uploads, temporary exports, and confirmed orphan media after a grace period.
+- Official records, attendance history, admission decisions, financial evidence, and audit history must not be silently purged to reclaim storage.
+- Destructive cleanup is dry-run-first, retention-aware, approved, backed up where required, resumable, and audited.
+- No design can guarantee storage will never fill; the goal is controlled growth, early warning, bounded uploads, and safe recovery.
+
+### 12.5 Expanded communications and workflow scope
+The member feed, polls, internal messaging, official email, notices, and application communications are separate but coordinated modules. The platform is intended to become the club's digital operating backbone; implementation remains phased and dependency-led rather than one monolithic release.
