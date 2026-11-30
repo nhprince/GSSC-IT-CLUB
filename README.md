@@ -68,3 +68,20 @@ automatically if it is).
   find and edit directly.
 - **Facebook / email links**: search `index.html` for
   `gsscitclub@stuckstudio.com` and the Facebook URL if either ever changes.
+
+
+---
+
+## Unified platform foundation
+
+The new application is being developed in the isolated `platform/` workspace using React Router, TypeScript, Cloudflare Workers, and D1.
+
+This is deliberately separate from the root static website during the foundation phase:
+
+- The root `index.html`, `css/`, `js/`, root `package.json`, and root `wrangler.toml` continue to describe the existing Cloudflare Pages website.
+- The new Worker application and its local-only D1 schema live under `platform/`.
+- The separate registration repository and its production database remain untouched.
+- Do not run the root Pages deployment command to deploy the new platform.
+- A remote preview will only be enabled after a dedicated non-production D1 database and Cloudflare access are verified.
+
+See [platform/README.md](./platform/README.md) for local setup and [docs/ROADMAP.md](./docs/ROADMAP.md) for the phased delivery plan.
