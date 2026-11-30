@@ -1,3 +1,13 @@
 node_modules/
 .wrangler/
 .DS_Store
+
+# Isolated React Router / Cloudflare Worker workspace
+platform/node_modules/
+platform/.react-router/
+platform/build/
+platform/.wrangler/
+platform/worker-configuration.d.ts
+platform/.dev.vars*
+platform/.env*
+platform/*.tsbuildinfo
