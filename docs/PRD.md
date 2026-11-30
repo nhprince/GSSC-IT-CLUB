@@ -600,3 +600,190 @@ The following are accepted product decisions and are no longer open questions:
 8. **Delivery approach:** There is no emergency deadline. Build the complete platform deliberately, in small tested phases, while preserving the current live systems until migration and cutover are verified.
 
 Detailed authority and access-control rules are recorded in [GOVERNANCE-DECISIONS.md](./GOVERNANCE-DECISIONS.md).
+
+
+---
+
+## 20. Member polls and decision-making
+
+The platform includes a first-class poll and member consultation module. Polls may be used to gather opinions, choose between proposals, select event preferences, and support club decisions. A poll is not automatically a constitutional vote or a binding resolution; each poll must declare its purpose and decision class.
+
+### 20.1 Creation, approval, and publication
+
+- Users with `polls.create` may prepare a poll with a title, neutral description, question, options, eligibility audience, opening/closing time, visibility, and result-release policy.
+- Every poll must be approved by the President or Vice President before publication. The Platform Owner may administer the module and grant/revoke permissions; the executive approval requirement remains the default club publication workflow unless formally changed.
+- An approver may approve, return for edits, or reject a draft. Approval records approver, timestamp, and the exact approved revision. Any material change after approval invalidates approval and requires re-approval.
+- An approved poll can be published to the authenticated member feed and/or shared through a signed, revocable public-facing participation URL.
+- A share link is only an access route; it does not make a poll public to the internet. Eligibility and authentication rules still apply. For member voting, a recipient must sign in and be an eligible active member.
+- Draft, pending approval, scheduled, open, closed, cancelled, and archived states are distinct.
+
+### 20.2 Voting integrity and results
+
+- Default: one vote per eligible member per poll, enforced server-side with a unique constraint and idempotent submission.
+- Poll creator chooses single-choice or multi-choice, optional/required response, opening and closing time, whether votes are changeable before close, whether results are visible during voting, and whether the poll is anonymous or named.
+- Anonymous mode must separate ballot content from member identity in the data model and UI. The platform may record a minimal eligibility/participation receipt without storing a direct voter-to-choice mapping. Do not promise cryptographic anonymity; privileged database operators may still have infrastructure-level access.
+- Named mode records voter and choice, and must be clearly labelled before voting.
+- Restrict voting to the selected audience: all active members, a committee, project team, or another permissioned cohort. Applicants and suspended/inactive accounts are excluded unless an explicitly configured policy says otherwise.
+- Record poll configuration and revision, eligible audience snapshot or reproducible eligibility rule, vote timestamps, close event, and audit history.
+- Results include turnout and option counts/percentages; disclose only what the poll's result policy permits. Export is permissioned and audited.
+- A poll may be advisory, preference-gathering, or a formally designated vote. Formal votes require an approved rule for quorum, eligible electorate, tie handling, abstention, and certification before publication.
+- Polls cannot silently replace decisions requiring President/VP approval, advisor approval, or constitutional procedure. The result is evidence for a decision unless explicitly designated otherwise.
+- Prevent duplicate votes, replay, link leakage, CSRF, automated abuse, and post-close writes. Provide rate limits and clear closing behavior.
+
+### 20.3 Poll interface
+
+- Poll cards appear in the member feed with purpose, closing time, eligibility, and voting status.
+- The poll detail page shows the question, options, participation rules, and result visibility.
+- Members can open a shared poll link, authenticate, and return to the poll.
+- Admins get draft, approval queue, scheduling, audience selection, result, and audit views.
+
+## 21. Application, fee, viva, admission, and account onboarding
+
+Registration is an application, not membership creation. No applicant becomes a member or receives a member account merely by submitting the form or paying a fee.
+
+### 21.1 Configurable application pipeline
+
+The workflow must support configurable stages and branches, with a complete status history:
+
+1. **Submitted:** application is received; send a receipt acknowledgement if enabled.
+2. **Under review:** authorized reviewers inspect submitted information and documents.
+3. **Fee required / fee pending (optional):** if the club chooses to charge an application/registration fee, issue payment instructions or a provider checkout/reference. Fee amount, due date, waiver, and payment provider are configurable.
+4. **Payment verification:** never trust a browser redirect or applicant-uploaded screenshot as proof by itself. Prefer signed provider webhooks/reconciliation; manual verification requires an authorized finance officer, evidence reference, actor, timestamp, and audit entry. Support waived/not-required/refunded states if policy requires.
+5. **Viva invited (optional):** authorized officers schedule or record an interview and send a configurable invitation with date, time, venue/meeting details, and instructions.
+6. **Viva completed / further review:** store only necessary evaluation notes with strict access controls and retention rules.
+7. **Approved or rejected:** final admission decision is made by the President or Vice President by default, or a specifically delegated approver under the permission policy. Approval is a distinct human action.
+8. **Onboarding invitation issued:** after final approval, send the account-creation invitation.
+9. **Account activated:** applicant follows the invitation and creates credentials; the token is consumed and cannot be reused.
+
+Stages may be skipped when not applicable, but each skip/override records actor and reason. A payment being received does not guarantee admission; an interview invitation is not an admission decision.
+
+### 21.2 Email sequence and applicant communications
+
+Support separately configurable messages for:
+- application received;
+- fee instructions and payment receipt/verification;
+- viva invitation, reminder, reschedule, and outcome;
+- request for additional information;
+- admission/selection decision;
+- rejection or waitlist where used;
+- account creation invitation and onboarding instructions.
+
+The club may choose to send an early acknowledgement/conditional confirmation, then a viva invitation, then a final admission message. Template names and delivery state must not confuse acknowledgement, payment confirmation, selection, admission, and account activation.
+
+### 21.3 Secure account creation link
+
+- Generate a cryptographically random, high-entropy, single-use token; store only a secure hash of it.
+- Bind token to the approved application/member record and verified destination email.
+- Apply a short configurable expiry, revocation, resend invalidation, and attempt/rate limits.
+- Consume token atomically when the account is created; concurrent/replayed requests must not create duplicate accounts.
+- Do not place passwords or personal data in the URL. Use HTTPS, no third-party analytics on the token page, and a restrictive referrer policy.
+- Require email verification and account recovery. The invitation grants account activation only; permissions derive from the canonical member record and server-side assignments.
+- Record invitation issue, resend, revoke, expiry, and redemption events without storing the raw token.
+
+### 21.4 Fee-provider boundaries
+
+Payment collection is an optional module, subject to club policy, legal/college approval, provider availability, and finance controls. Keep payment records separate from admission status. Use provider adapters and verified webhooks; never store card/bank credentials. Provide manual cash/bank/mobile-financial-service reconciliation only with receipt/reference, dual review if required by policy, and audit history. Do not enable collection until the treasurer/advisors approve the process.
+
+## 22. Communications: templates, outbound email, inbound correspondence, and internal messaging
+
+Communications should be a platform-wide service used by applications, polls, notices, onboarding, attendance reminders, and official office workflows.
+
+### 22.1 CMS-managed email templates
+
+- Provide a dedicated Email Templates workspace integrated with the CMS design system, but separate from public page publishing.
+- Authorized editors may create and edit drafts using safe variables, reusable branded headers/footers, Bangla/English content, plain-text fallback, preview, and test-send.
+- Templates support named variables with schema validation and escaping (e.g. recipient name, application reference, viva details, invitation URL, event title). Missing/unknown variables block publication.
+- President/VP/Platform Owner approval is required before a template becomes active for official transactional or mass communication. Editors cannot publish templates merely because they can edit public pages.
+- Template revisions are versioned. Sent messages retain the exact template revision and rendered content metadata needed for audit, subject to privacy/retention policy.
+- Prevent arbitrary HTML/script execution, header injection, unsafe links, and accidental exposure of private fields. Provide audience confirmation, preview, rate limits, unsubscribe/preference handling where legally/policy appropriate, and a test mode that cannot accidentally mail the full membership.
+
+### 22.2 Outbound provider abstraction
+
+- Build a provider adapter interface so Resend is one provider, not a hard-coded platform dependency.
+- Support multiple configured provider accounts/API keys, sender identities, priority/failover, health status, per-provider rate limits, and routing rules.
+- Secrets are encrypted/managed as deployment secrets or a dedicated secret store; never stored as plaintext in D1, returned to the browser, committed to Git, or shown after initial entry.
+- Use an outbox/queue pattern with unique message IDs, idempotency keys, delivery attempts, provider response IDs, retry/backoff, bounce/complaint/suppression handling, and dead-letter review.
+- Failover must avoid duplicate sends: only retry safely when provider acceptance is known or idempotency can be guaranteed. Track each attempt and final delivery state.
+- Separate transactional, operational, and optional bulk communications; apply consent/preferences and rate controls.
+- Email sending must be auditable without exposing message contents to users lacking correspondence access.
+
+### 22.3 Inbound official email and mail-client scope
+
+A full send-and-receive mail client is a distinct capability, not an automatic consequence of adding Resend. The architecture may provide a unified correspondence inbox for official domain addresses, but inbound support requires a provider with inbound routing/webhooks or a mail service that exposes mailbox APIs.
+
+- Phase 1 of communications is outbound transactional/operational email and delivery tracking.
+- A later inbound integration may receive messages through Cloudflare Email Routing/Email Workers or a compatible provider, validate source/webhook authenticity, normalize messages, and store message metadata/body/media under strict limits.
+- Support multiple official aliases/mailboxes only after domain ownership, routing, mailbox ownership, retention, and access policy are verified.
+- A correspondence console may support shared inboxes, assignment, labels, internal notes, reply/forward, attachments, and audit history. It is not intended to replace a full Gmail/Outlook IMAP/SMTP client unless a provider integration explicitly supports those capabilities.
+- Keep inbound email bodies and attachments out of D1 where practical; use bounded object storage or provider-hosted message storage. Enforce attachment type/size limits and malware scanning where available.
+- Email access is permissioned by mailbox/team; sensitive messages are not automatically visible to every member.
+
+### 22.4 Internal member messaging
+
+- Add authenticated member-to-member and group conversations, plus announcement/discussion channels for committees, projects, and events.
+- Membership and channel access derive from current active-member status and scoped permissions.
+- Support message delivery/read state, edit/delete policy, attachments under strict limits, reporting/moderation, mute/notification preferences, and message search within authorized scopes.
+- Official announcements remain distinct from ordinary chat and use approval/publishing rules.
+- Audit moderation and administrative access; do not make every private conversation visible to all officers by default.
+- Define retention, export, legal/college oversight, abuse-reporting, and account-termination behavior before enabling messaging.
+- Use pagination and bounded history; store large media outside D1. Avoid building real-time presence or elaborate chat features before core workflows are stable.
+
+## 23. Data lifecycle, cleanup, and storage capacity management
+
+The platform must actively manage D1 usage and media growth. No system can guarantee storage will never fill, so provide quotas, monitoring, early warnings, bounded uploads, and tested cleanup rather than promising unlimited capacity.
+
+### 23.1 Storage principles
+
+- D1 stores structured operational records and small metadata, not large photo/document/message attachment blobs.
+- Keep media in a separately provisioned storage provider only after account/payment constraints are verified; if object storage is unavailable, enforce strict size/count limits and do not silently move base64 blobs into D1.
+- Apply per-file, per-user, per-module, and total-storage limits; validate MIME type and actual file signature, not just filename.
+- Use pagination and retention indexes; avoid unbounded queries and storing duplicated rendered data.
+- Monitor D1 database size/limits, row counts, query latency, media usage, email outbox backlog, and cleanup failures. Provide threshold alerts and an admin storage dashboard.
+
+### 23.2 Safe cleanup and retention
+
+- Add a dry-run cleanup dashboard showing candidate records, estimated bytes, retention rule, and impact before execution.
+- Automatically expire disposable data such as stale login/reset tokens, consumed/expired invitations, abandoned upload sessions, temporary exports, preview artifacts, and expired rate-limit/idempotency records after their required window.
+- Remove orphaned media only after a grace period and a verified reference scan.
+- Archive or minimize old application documents/photos only under a written retention policy and after any admission/appeal/college requirements are satisfied.
+- Never automatically purge active member records, official decisions/resolutions, financial evidence, attendance history, required correspondence, or audit events simply to reclaim space.
+- Keep append-only audit records in the primary operational store or a separately secured archive; cleanup must not rewrite history.
+- For records eligible for deletion, use a staged workflow: dry run, approval by authorized authority, backup/export where required, deletion job, result report, and audit event.
+- Support retention holds and legal/college holds that block deletion.
+- Cleanup jobs are idempotent, resumable, rate-limited, observable, and safe under partial failure. Provide a manual export/backup and restore procedure.
+- Do not delete a member's account or official records merely because they are inactive; follow membership lifecycle and retention policy.
+
+### 23.3 Operational acceptance criteria
+
+- Storage usage and configured thresholds are visible to authorized administrators.
+- Uploads are rejected before exceeding configured limits.
+- Every cleanup run has a dry-run preview, actor, scope, counts, outcome, and audit record.
+- A failed cleanup can resume without deleting unrelated records.
+- Orphan-media deletion requires a grace period and a confirmed absence of references.
+- No production cleanup or retention schedule is enabled until retention periods and authority are approved.
+
+## 24. Expanded product route map
+
+Proposed additions (route names may change during implementation):
+- `/portal/polls` and `/poll/:shareId` — member feed and shareable eligible poll participation.
+- `/admin/polls` — draft, executive approval, scheduling, results, and audit.
+- `/admin/communications/templates` — email template drafts and approval.
+- `/admin/communications/outbox` — delivery queue, provider status, retries, suppression.
+- `/admin/communications/inbox` — optional shared inbound correspondence console.
+- `/portal/messages` — internal conversations and authorized channels.
+- `/admin/storage` — usage, quotas, retention candidates, dry-run cleanup, and job history.
+- `/admin/applications/:id` — staged review, optional fee, optional viva, final decision, and onboarding invitation.
+
+## 25. Expanded acceptance checklist
+
+- [ ] Polls require President/VP approval before publication; approval binds to an immutable revision.
+- [ ] Only eligible authenticated members can vote; duplicate/replayed votes are rejected.
+- [ ] Poll result visibility, anonymity mode, and decision class are explicit.
+- [ ] Application submission, fee verification, viva, admission, and account activation are separate states.
+- [ ] Only final admission can trigger a single-use, expiring account invitation.
+- [ ] Email templates are versioned, previewable, safe, and approved before activation.
+- [ ] Outbound providers are abstracted, secrets protected, and retries idempotent.
+- [ ] Inbound email is implemented only with a verified receiving/routing provider.
+- [ ] Internal messaging respects active membership, scoped access, retention, and moderation.
+- [ ] Storage quotas and usage monitoring exist before media-heavy features are enabled.
+- [ ] Cleanup is dry-run-first, auditable, retention-aware, and never purges protected official records.
