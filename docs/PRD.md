@@ -99,9 +99,9 @@ Roles must be configurable, not hard-coded to the current committee.
 
 | Role | Typical capability |
 |---|---|
-| Platform Owner / System Administrator | Technical configuration, integrations, recovery, role administration |
-| President | Leadership decisions and approvals under club policy |
-| Vice President | Delegated leadership powers and continuity |
+| **Platform Owner / Founder-Developer** | Permanent technical super-administrator; full platform, data, security, deployment, role, permission, and recovery authority. Bound to the designated developer-owner account, not an elected term. |
+| **President** | Highest club governance authority; full executive administration, final membership decisions, and direct CMS publication. |
+| **Vice President** | Equal executive administration and final operational authority alongside the President; direct CMS publication. Also the designated developer-owner in the initial deployment. |
 | General Secretary | Official records, meetings, notices, correspondence, coordination |
 | Secretary / Department Lead | Work within assigned department or committee |
 | Membership Officer | Review applications and maintain member records |
@@ -128,7 +128,20 @@ Examples of granular permissions:
 
 The server must enforce the permission on every protected action. Hiding a button in the browser is not security.
 
-### 4.3 Time-bounded assignments and delegation
+### 4.3 Authority hierarchy and flexible permissions
+
+There are two deliberately separate kinds of ultimate authority:
+
+1. **Platform Owner authority:** a permanent technical root role assigned during initial setup to the founder/developer-owner account. This account has every platform permission, including confidential-data access, user and role administration, permission grants/revocations, system settings, deployment configuration, recovery, and audit access. It is independent of the person's current committee position and does not expire when an officer term ends. Other administrators cannot remove, demote, disable, or replace this root assignment through ordinary UI workflows. Recovery or ownership transfer requires a documented, audited break-glass procedure.
+2. **Executive club authority:** the President and Vice President are the highest operational/governance administrators for the club. Both have full executive permissions by default, including final membership decisions, officer/committee administration, attendance oversight and override, official records, and direct CMS publication. The Platform Owner's technical authority is explicit and separately audited.
+
+The Platform Owner can grant or revoke any permission to any user. The President and Vice President can also grant/revoke delegated club permissions within platform policy, with every assignment recorded. Permissions are independently assignable, not tied to a fixed job title: a user may receive a single permission, a bundle, a module scope, or a temporary assignment. The system must make it easy to grant, narrow, expire, and revoke access.
+
+The normal rule is least privilege. A new user receives no operational authority until a role or permission is explicitly assigned. Executive and Platform Owner privileges are seeded as system-managed assignments, not ordinary role checkboxes.
+
+**CMS publication is a protected exception:** content editors and other delegated CMS roles may create, edit, prepare, and submit drafts, but cannot publish or schedule public content. Direct publication is reserved to the Platform Owner, President, and Vice President. An ordinary CMS permission grant must never accidentally include publishing authority.
+
+### 4.4 Time-bounded assignments and delegation
 
 - Assignments have start and optional end dates.
 - Support officer terms, acting appointments, and temporary delegation.
@@ -137,19 +150,19 @@ The server must enforce the permission on every protected action. Hiding a butto
 - A user cannot grant permissions they are not allowed to grant.
 - Historical assignments remain available for correct attribution.
 
-### 4.4 Manual override policy
+### 4.5 Manual override policy
 
-Manual override means a documented, permission-controlled correction path—not an unrestricted bypass.
+Manual override is available throughout the platform wherever an authorized person may need to correct an automated result, an operational mistake, or a record entered incorrectly. The Platform Owner, President, and Vice President retain broad override authority. Other officers receive the override permissions needed for their assigned duties.
 
-For a sensitive override:
-1. Verify the user's permission.
+For every sensitive override:
+1. Check the actor's effective permission on the server.
 2. Show the original value and proposed value.
-3. Require a reason.
+3. Require a human-readable reason, while allowing the authorized officer to choose the appropriate explanation for the situation.
 4. Save the correction and append-only audit event together where possible.
-5. Show actor, timestamp, and reason in history.
-6. Never erase the original event; correction creates a new event/revision.
+5. Preserve actor, timestamp, reason, source record, and before/after values.
+6. Never erase the original event; corrections create new events/revisions.
 
-High-impact actions can require a second approver when club policy or the constitution requires it.
+An authorized override may correct a record for any legitimate operational reason. The platform must not block an authorized override merely because an automatic rule produced a different result. It must preserve the audit trail. High-impact workflows may require a second approver only when a separately approved club policy says so.
 
 ## 5. Membership lifecycle
 
@@ -172,6 +185,7 @@ An authorized officer opens an application and selects **Approve & activate memb
 
 The platform then:
 - Validates required fields and any required document review.
+- Requires final approval from the President or Vice President by default. A user with explicitly granted `applications.approve` permission may be delegated this decision, but the President, Vice President, and Platform Owner retain their higher authority.
 - Checks likely duplicates (student ID, normalized email, and configured signals).
 - Shows the member record that will be created.
 - Creates a canonical member record linked to the source application.
@@ -188,26 +202,28 @@ The action must be idempotent: retrying approval cannot create a duplicate membe
 
 Authorized officers may correct application fields, approve an authorized exception, or create a member manually when the application flow was legitimately bypassed. Manual creation records source and reason.
 
-## 6. Emergency attendance — first operational release (P0)
+## 6. Attendance and participation management
+
+Attendance is a core platform module, not an emergency-only tool. It must cover official club participation: regular and executive meetings, general meetings, classes, training sessions, workshops, seminars, orientations, competitions, project sessions, event duty, official representation, and any custom activity configured by an authorized officer.
 
 ### 6.1 Intended outcome
 
-The Attendance In-Charge opens a session, sees the active-member roster, taps **Present** beside each student who is physically present, and the platform records the actor and timestamp automatically. The in-charge can search/filter, correct mistakes, and close the register. Closing prepares the remaining unmarked members as absent and requires explicit confirmation.
+The assigned Attendance In-Charge opens a session, sees its eligible member roster, taps **Present** beside each person who is physically present, and the platform records the actor and server timestamp. The in-charge can search/filter, correct mistakes, and close the register. At finalization, every remaining unmarked roster entry becomes absent automatically. Authorized authorities can override any attendance result later, for any operational reason, with an audit record.
 
 ### 6.2 Session workflow
 
 1. Select New attendance session.
-2. Choose title/type (regular meeting, workshop, training class, event), date/time, location, and responsible in-charge.
-3. Snapshot the eligible active-member roster.
-4. Start the session; status becomes open.
-5. Show an alphabetically sorted mobile-first roster with a large Present action, search, and filters.
-6. Each tap saves a present record with server timestamp, actor, session, and member.
-7. Show Present / Unmarked / Absent / Late / Excused counts.
-8. Allow undo/correction while the session is open; log the correction.
-9. On close, preview all unmarked members. The in-charge may mark exceptions and then confirms the remaining unmarked members as absent.
-10. Close the session. Ordinary edits are locked.
-11. An authorized officer can reopen with a reason.
-12. Reports and member attendance history update automatically.
+2. Choose a configured category (meeting, class, training, workshop, seminar, orientation, competition, project work, event duty, representation, or custom), title, date/time, location, and responsible in-charge.
+3. Select the eligible audience: normally the active-member roster, optionally a relevant committee, project team, training batch, or event-specific participant list.
+4. Snapshot the eligible roster so later member/profile changes do not rewrite the historical register.
+5. Start the session; status becomes open.
+6. Show an alphabetically sorted mobile-first roster with a large Present action, search, and filters.
+7. Each tap saves a present record with server timestamp, actor, session, and member.
+8. Show Present / Unmarked / Absent / Late / Excused counts and save state.
+9. While open, the in-charge can undo or correct marks when permitted. Every correction is logged.
+10. When the in-charge closes the session, the platform previews the number of unmarked entries and then, on explicit finalization, converts all remaining unmarked entries to absent in one server-side operation.
+11. An authorized authority can override any mark, including after closure, with a reason. Reopening is a separately permissioned and audited action.
+12. Reports and each member's own attendance history update from the committed register.
 
 ### 6.3 Attendance statuses
 
@@ -217,7 +233,7 @@ The Attendance In-Charge opens a session, sees the active-member roster, taps **
 - absent — not present when finalized.
 - excused — absence accepted under club policy.
 
-Unmarked remains distinct from absent until register finalization. Never silently convert unmarked to absent.
+Unmarked remains distinct from absent while a session is open. At finalization, all entries still unmarked become absent automatically. The finalization summary shows how many entries were converted. Later authorized overrides remain possible and auditable.
 
 ### 6.4 Attendance interface requirements
 
@@ -231,12 +247,12 @@ Unmarked remains distinct from absent until register finalization. Never silentl
 - Unique session/member constraint prevents duplicates.
 - Disable close/destructive actions while a write is pending.
 - Undo recent marks while session is open.
-- CSV export and printable roster as emergency fallback.
+- CSV export and printable register for normal reporting and continuity.
 - Offline state must be explicit; Phase 1 must not pretend unsaved marks have been committed.
 
 ### 6.5 Corrections and overrides
 
-An officer with attendance.override can change present/absent/late/excused, correct a closed session with a reason, reopen a session, or add a roster exception where permitted. Each correction records old/new status, actor, timestamp, and reason. The original action remains in history.
+An officer with attendance.override can change present/absent/late/excused at any time, including after closure, with a reason. The Platform Owner, President, and Vice President have this authority by default. Authorized officers may correct a result for any operational reason; the system preserves old/new status, actor, timestamp, and reason. The original action remains in history. Reopening a session is a separate permissioned and audited action.
 
 ### 6.6 Attendance acceptance criteria
 
@@ -274,6 +290,21 @@ An officer with attendance.override can change present/absent/late/excused, corr
 - Lost/reissued IDs are auditable.
 - Suspended/disabled membership shows invalid on verification.
 
+### 7.3 Member directory and work hub
+
+Provide a searchable directory available only to authenticated active members and authorized officers. It is not an anonymous public directory. Default member-visible fields may include display name, member number, department/session, interests or skills, committee/team membership, and profile photo. Contact details are separately controlled by member privacy settings; phone numbers, private email addresses, date of birth, blood group, home address, guardian information, identity-document scans, and attendance history are never exposed in the directory.
+
+The member portal should be a place where members can actually do club work, not merely view a profile. Over time it should include:
+- Personal dashboard with assigned duties, deadlines, upcoming sessions, and notices.
+- Committee/team and project workspaces.
+- Assigned tasks, status updates, comments or progress notes, and submission links.
+- Event and workshop participation/volunteer sign-ups.
+- Meeting agendas and approved minutes for the member's permitted scope.
+- Requests and submissions such as equipment/resource requests, activity reports, and absence explanations.
+- Personal attendance history and Digital ID.
+
+Members can discover other members and collaborate within the permissions of their committee, project, and event assignments. Confidential office records and private member information remain restricted.
+
 ## 8. Public website and CMS
 
 ### 8.1 Public pages
@@ -296,6 +327,8 @@ Capabilities:
 - Save validated structured JSON in D1.
 
 Editors cannot inject arbitrary JavaScript, read private data, or bypass rendering rules.
+
+**Publication authority:** The Platform Owner, President, and Vice President may publish or schedule CMS changes directly. Other authorized roles may design pages, edit content, manage approved assets, prepare drafts, and submit them for approval, but they cannot publish or schedule public changes. The final release remains an executive/owner approval action.
 
 ### 8.3 Developer / code override mode
 
@@ -482,19 +515,22 @@ Keep GSSC-IT-CLUB-REG read-only during transition; archive only after migration/
 
 ## 16. Release priorities
 
-### P0 — Emergency operations foundation
-- Unified app and repository foundation.
-- Safe D1 integration/migration approach.
-- Individual officer accounts and initial RBAC.
-- Active-member roster backed by a new canonical club_members table.
-- Bootstrap the initial roster from an officer-reviewed current member list using manual entry or validated CSV import; never import all legacy registration rows as active members.
-- Attendance session create/open, one-tap present, autosave, search/filter.
-- Close preview and absent finalization.
-- Manual correction with reason and audit.
-- Attendance summary, CSV/print export.
-- Basic operations dashboard and deployment smoke tests.
+### P0 — Unified platform foundation
+- Unified repository, Workers application skeleton, and shared design system.
+- Safe D1 integration/migration approach and a tested backup/restore plan.
+- Individual accounts, platform-owner bootstrap, flexible RBAC, and audit-event foundation.
+- Canonical active-member roster backed by club_members.
+- Reviewed manual/CSV roster bootstrap; never infer membership from legacy registration submissions.
+- Guarded GitHub Actions CI/CD and isolated previews.
 
-### P1 — Membership and member portal
+### P1 — Attendance and member operations
+- Attendance sessions across meetings, classes, workshops, training, competitions, project work, and all official events.
+- One-tap present, autosave, search/filter, roster snapshots.
+- At finalization, unmarked entries become absent; authorized authorities can override for any reason with an audit record.
+- Attendance summary, CSV/print register, and member attendance history.
+- Foundational member directory and work hub.
+
+### P2 — Membership lifecycle and accounts
 - Application review queue.
 - Receipt email separated from approval.
 - Approve & activate.
@@ -502,19 +538,19 @@ Keep GSSC-IT-CLUB-REG read-only during transition; archive only after migration/
 - Member attendance history.
 - Officer roster and terms.
 
-### P2 — Public publishing
+### P3 — Public publishing
 - Unified public site and registration.
 - Notices/popups.
 - Puck CMS, revisions, preview, review/publish, rollback.
 - In-app/email notifications.
 
-### P3 — Office operations
+### P4 — Office operations
 - Meeting records, minutes, resolutions, action items.
 - Official document registry and templates.
 - Events, workshops, committees, projects/tasks.
 - Reports, controlled exports, retention.
 
-### P4 — Advanced systems
+### P5 — Advanced systems
 - Optional passkeys.
 - PWA/offline attendance queue with explicit sync/conflict handling.
 - QR check-in as supplement, not sole attendance mechanism.
@@ -523,30 +559,33 @@ Keep GSSC-IT-CLUB-REG read-only during transition; archive only after migration/
 - Finance module after approval controls.
 - Bangla localization, analytics, calendar integrations.
 
-## 17. MVP success criteria
+## 17. First attendance release acceptance criteria
 
-Emergency attendance is successful when:
+The attendance module is ready for operational use when:
 1. Authorized in-charge opens a session quickly.
 2. Active roster loads on ordinary mobile browser.
 3. Present mark saves with server timestamp and actor.
 4. Search works without full page reload.
 5. Refresh preserves saved marks.
 6. Retries do not create duplicates.
-7. Close displays explicit unmarked-member reconciliation.
+7. Closing shows the unmarked count and, on finalization, records all remaining unmarked members as absent.
 8. Corrections require permission and reason.
 9. Final register can be viewed, printed, exported.
 10. Unauthorized user cannot read or mutate attendance.
 11. Tests gate production deployment.
 12. Existing applications/photos remain intact.
 
-## 18. Open policy decisions
+## 18. Confirmed governance decisions
 
-These need confirmation before the workflows are made authoritative:
+The following are accepted product decisions and are no longer open questions:
 
-1. **Admission authority:** President only, President/VP, or a Membership Committee with a final approver?
-2. **Attendance scope:** only regular meetings, or also workshops, training classes, competitions, and event duty?
-3. **Closing rule:** recommended default is review the unmarked list, then confirm remaining students as absent. Is that correct?
-4. **CMS publication:** should a page/notice require second-officer approval, or may a trusted editor publish directly?
-5. **Member visibility:** public member directory, or QR-only public verification with no browsable directory?
+1. **Executive authority:** The President and Vice President are the highest club administrators and both have final authority over club operations and membership decisions.
+2. **Developer/platform authority:** The founder/developer-owner account is a permanent Platform Owner with full technical and administrative control, independent of elected office terms. The current Vice President also holds this root platform role.
+3. **Flexible permissions:** The Platform Owner can grant or revoke any permission for any user. The President and Vice President can assign delegated club permissions. Grants can be granular, scoped, time-limited, and revoked.
+4. **Attendance scope:** Attendance covers all official club meetings, classes, training, workshops, competitions, project work, events, and custom activities.
+5. **Attendance finalization:** When a session is finalized, every remaining unmarked roster entry becomes absent. Authorized authorities may override a mark for any operational reason, with a mandatory audit reason.
+6. **CMS publication:** The Platform Owner, President, and Vice President may publish directly. Other CMS-enabled users may create and edit drafts but cannot publish or schedule public changes.
+7. **Member directory/workspace:** Active members may access a members-only directory and use their portal for assigned tasks, committee/project work, event sign-ups, submissions, and permitted internal resources. Sensitive personal information is excluded by default.
+8. **Delivery approach:** There is no emergency deadline. Build the complete platform deliberately, in small tested phases, while preserving the current live systems until migration and cutover are verified.
 
-Until confirmed, use least-privilege defaults and require explicit authorization for high-impact actions.
+Detailed authority and access-control rules are recorded in [GOVERNANCE-DECISIONS.md](./GOVERNANCE-DECISIONS.md).
