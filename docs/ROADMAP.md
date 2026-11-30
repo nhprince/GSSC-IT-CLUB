@@ -281,3 +281,72 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 15. ATT-005 — Attendance reports, CSV/print export, and end-to-end tests.
 
 Ticket order is subject to dependency review. The key rule is that individual authentication, server-side permissions, a verified active roster, and audit logging must exist before the attendance module is used operationally.
+
+
+---
+
+## Expanded scope — polls, admissions, communications, and storage operations
+
+These capabilities are now part of the product vision. They are deliberately sequenced after identity, permissions, and the canonical member model; they are not a reason to rush or combine every module into one release.
+
+### Add to Phase 3 — member work hub
+- Add the authenticated member feed as the home for notices, assigned work, upcoming activities, and approved polls.
+- Add internal messaging foundations only after channel membership, privacy, moderation, and retention policies are agreed. Start with simple one-to-one/group conversations and committee/project channels; defer advanced real-time presence.
+
+### Expand Phase 5 — application and admission lifecycle
+- Implement configurable application stages: submitted, review, optional fee pending/verified/waived, optional viva invited/completed, final decision, and onboarding invitation.
+- Keep payment verification independent from admission; provider webhooks must be signed/idempotent, and manual verification must be audited.
+- Provide editable, approved templates for acknowledgement, fee instructions, viva invitation, information request, admission/rejection, and onboarding.
+- Only after final admission create a canonical member and issue a single-use, expiring, revocable account-creation link.
+- Add tests proving that form submission, fee payment, or a viva invitation cannot independently create a member account.
+
+### Add Phase 7A — polls and member consultation
+- Build poll drafts, approval queue, member-feed cards, and shareable participation links.
+- Require President or Vice President approval before publication.
+- Implement authenticated audience eligibility, one-vote enforcement, anonymous/named modes, configurable result visibility, close scheduling, turnout, and audit.
+- Keep polls advisory by default; formal voting requires separately approved quorum/tie/certification rules.
+- Test share-link leakage, ineligible voting, duplicate/replayed submissions, post-close voting, and approval invalidation after edits.
+
+### Expand Phase 7 — CMS and communications
+- Add an Email Templates workspace using the shared CMS design system but a separate approval/publishing lifecycle.
+- Implement outbound email through provider adapters, initially Resend, with multiple configured provider accounts/keys, outbox, delivery tracking, retries, and safe failover.
+- Add official email receiving/shared inbox only after choosing and verifying an inbound routing/mailbox provider. Do not assume outbound Resend capability includes a full inbox.
+- Add internal messaging as a separate member communication channel; define privacy, moderation, retention, and notification settings first.
+- Keep official email, internal messages, public notices, and member-feed polls as distinct communication types.
+
+### Add Phase 8A — storage operations and retention
+- Establish D1/media usage dashboard, upload quotas, threshold alerts, and data-class retention rules.
+- Implement dry-run-first cleanup for expired tokens, temporary exports, abandoned uploads, stale preview data, and orphaned media.
+- Add retention holds, approval, verified backup/export, bounded deletion jobs, and audit reports.
+- Never use cleanup as a shortcut to erase audit history, attendance records, official decisions, or required financial/admission evidence.
+- Select external object storage only after account/payment constraints are verified; do not store large base64 images or attachments in D1.
+
+### Updated implementation ticket candidates
+- POLL-001 — Poll data model, draft/revision workflow, and executive approval.
+- POLL-002 — Member feed, authenticated share links, eligibility, and one-vote enforcement.
+- POLL-003 — Result visibility, turnout, formal-vote configuration, audit, and abuse tests.
+- APP-001 — Configurable application stages and stage-event history.
+- APP-002 — Optional fee records, provider adapter, signed webhook verification, and manual reconciliation.
+- APP-003 — Viva scheduling, invitation/outcome workflow, and scoped evaluation access.
+- APP-004 — Final admission decision and atomic single-use account invitation.
+- COM-001 — Safe versioned email templates and executive activation approval.
+- COM-002 — Multi-provider outbound adapter, outbox, delivery webhooks, retries, and suppression.
+- COM-003 — Internal member messaging and scoped channels.
+- COM-004 — Optional inbound mail routing/shared correspondence inbox.
+- DATA-001 — Storage quotas, usage snapshots, and threshold alerts.
+- DATA-002 — Retention policy registry, dry-run cleanup, holds, and audit reporting.
+
+### Revised dependency order
+1. Application foundation and CI/CD.
+2. Identity, root/executive authority, permissions, and audit.
+3. Canonical member roster, member directory, feed, and work hub.
+4. Core application lifecycle and secure account invitation.
+5. Attendance and participation.
+6. Polls and member consultation.
+7. Public site/registration cutover and CMS foundations.
+8. Email templates, outbound provider abstraction, and notices.
+9. Internal messaging; optional inbound correspondence integration.
+10. Official office, documents, governance records, and advanced modules.
+11. Storage dashboard, retention policy, and cleanup automation (basic quotas/monitoring must exist much earlier, before media uploads).
+
+The exact implementation order may be refined after Phase 1 architecture validation. Foundational quota/monitoring and safe cleanup for temporary records are required from the first production data module; the full retention dashboard is a later capability.
