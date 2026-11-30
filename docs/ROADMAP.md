@@ -48,6 +48,12 @@ The canonical repository is nhprince/GSSC-IT-CLUB because it owns the intended p
 
 **Outcome:** The club can run a real attendance session through the unified app.
 
+### Eligible roster bootstrap
+- Create a canonical club_members table without renaming or modifying the existing legacy members table.
+- Populate the first roster only from an officer-reviewed list of currently recognized active members; support manual entry and validated CSV import.
+- Require the importing officer to confirm the roster source and record the import as an audited operation.
+- Never bulk-import all legacy registration submissions as active members.
+
 ### Database and backend
 - Add attendance session, roster snapshot, attendance record, attendance event, and minimal audit schemas.
 - Add session create/open, roster snapshot, mark present, correction, close preview, finalize, reopen, list, and report actions.
@@ -201,13 +207,14 @@ The canonical repository is nhprince/GSSC-IT-CLUB because it owns the intended p
 1. PLAT-001 — Scaffold React Router/TypeScript Worker and local D1.
 2. PLAT-002 — Establish design tokens, layouts, accessible UI primitives.
 3. PLAT-003 — Implement audit-event service and shared authorization interface.
-4. PLAT-004 — Design/apply attendance schema migrations to local D1.
-5. ATT-001 — Create/open attendance session with roster snapshot.
-6. ATT-002 — Mobile roster and one-tap present.
-7. ATT-003 — Manual correction, reason capture, event history.
-8. ATT-004 — Reconcile unmarked roster and finalize session.
-9. ATT-005 — Session register, CSV export, print view, acceptance tests.
-10. SEC-001 — Initial individual officer authentication and attendance RBAC.
-11. CI-001 — Required CI and guarded Worker deployment pipeline.
+4. SEC-001 — Initial individual officer authentication and attendance RBAC.
+5. MEM-001 — Create canonical club_members roster and manual/CSV bootstrap.
+6. PLAT-004 — Design/apply attendance schema migrations to local D1.
+7. ATT-001 — Create/open attendance session with roster snapshot.
+8. ATT-002 — Mobile roster and one-tap present.
+9. ATT-003 — Manual correction, reason capture, event history.
+10. ATT-004 — Reconcile unmarked roster and finalize session.
+11. ATT-005 — Session register, CSV export, print view, acceptance tests.
+12. CI-001 — Required CI and guarded Worker deployment pipeline.
 
 Ticket order may change if authentication must land before the first attendance UI. Server-side authorization must exist before live attendance writes are exposed.
