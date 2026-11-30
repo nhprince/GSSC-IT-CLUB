@@ -635,3 +635,90 @@ The custom-domain configuration must be confirmed in Cloudflare dashboard; GitHu
 - [ ] Production deployment applies migrations in controlled order.
 - [ ] Smoke tests verify deployed application.
 - [ ] Custom-domain cutover and recovery are documented.
+
+
+---
+
+## 20. Polls and voting architecture
+
+Suggested tables: `polls`, `poll_revisions`, `poll_options`, `poll_audience_snapshots` (or reproducible audience rules), `poll_approvals`, `poll_ballots`, `poll_participation_receipts`, and `poll_events`.
+
+- Drafts are immutable revisions. Executive approval references the exact revision hash/version; editing a poll after approval returns it to draft/pending approval.
+- Enforce one effective ballot per eligible member/poll with a unique key for named polls. For anonymous polls, store ballot choices separately from eligibility receipts and avoid a direct foreign key or shared identifier that trivially joins identity to choice.
+- A signed share identifier resolves a poll, not voting authority. Authentication and server-side audience eligibility are required for member ballots.
+- Use a transaction to validate poll state/time/audience, record the ballot/receipt, and prevent replay/duplicate writes.
+- Store opening/closing and result-release policies server-side. Scheduled close must be idempotent.
+- Formal vote rules (quorum, tie, electorate snapshot, certification) are versioned per poll and require explicit governance configuration. Default poll outcome is advisory.
+- Rate-limit public endpoints and never expose voter identity or raw ballot data through result endpoints.
+
+## 21. Application workflow and secure invitation architecture
+
+Suggested tables: `applications`, `application_stage_events`, `application_reviews`, `application_fee_records`, `viva_sessions`, `admission_decisions`, `account_invitations`, and `member_application_links`.
+
+- Model application lifecycle as explicit states plus append-only stage events. Fee state, viva state, admission decision, and email delivery are separate dimensions rather than one overloaded status column.
+- Keep applicant records isolated from `club_members`; only an approved admission transaction creates/links a canonical member.
+- Payment providers are adapters. Verify webhook signatures, event IDs, amount, currency, application reference, and provider account. Process webhook events idempotently. Manual payment verification records the officer and evidence reference. Never treat a client callback as proof of payment.
+- Generate invitation tokens with a cryptographically secure random source. Store a keyed/hash digest only; token must be single-use, expiry-bound, revocable, and bound to the approved application, member, and verified email.
+- Redeem invitation and create account in one transaction or equivalent atomic workflow. Enforce unique account/member linkage and invalidate superseded tokens.
+- Invitation URLs contain only opaque tokens; set HTTPS, no-referrer policy, no third-party scripts/analytics, rate limits, and safe redirect allowlists.
+- Keep admission decision and invitation delivery as separate audited events. Email failure must not roll back the approved admission; show retryable delivery state.
+
+## 22. Communications architecture
+
+### 22.1 Template registry
+
+Suggested tables: `email_templates`, `email_template_revisions`, `email_template_approvals`, `email_outbox`, `email_delivery_attempts`, `email_suppressions`, and `communication_audit_events`.
+
+- Templates use a constrained template language with allowlisted variables and escaped output. Never evaluate arbitrary JavaScript or arbitrary template code.
+- Keep transactional templates separate from CMS page revisions while reusing the same editor components/design tokens.
+- Store template revision ID, recipient reference, provider route, message ID, and delivery state. Restrict access to rendered content.
+- Store provider credentials only in encrypted secrets/environment configuration. D1 stores provider identifiers and non-secret routing metadata.
+- Use an outbox pattern: commit business event and outbox row, then dispatch asynchronously. Use idempotency keys, bounded retries, exponential backoff, provider response IDs, and dead-letter review.
+- Multiple provider keys/accounts are represented as separate configured endpoints with priority/health/limits. Failover policy must account for ambiguous provider acceptance to avoid duplicate messages.
+- Support webhooks for delivery/bounce/complaint events with signature verification and idempotent event processing.
+
+### 22.2 Inbound mail and internal messaging
+
+- Outbound email and inbound mail are separate integration capabilities. Inbound requires a verified mail routing/receiving provider and authenticated webhook/Email Worker ingestion.
+- Normalize inbound headers, sender, recipients, subject, timestamps, body alternatives, attachment metadata, and provider IDs. Sanitize HTML and block remote tracking content by default.
+- Store large message bodies/attachments in bounded object storage or provider storage; D1 stores indexed metadata and references. Apply per-mailbox permissions and retention.
+- Internal chat tables may include `conversations`, `conversation_members`, `messages`, `message_receipts`, `message_attachments`, and `channel_permissions`. Query only conversations for which the requesting user is an active participant or has a separately authorized moderation role.
+- Keep official notices distinct from chat. Define retention, moderation, reporting, and privacy policy before enabling.
+- Do not build IMAP/SMTP mailbox sync unless selected provider APIs actually support it; an internal correspondence console is the realistic first target.
+
+## 23. Storage, retention, and cleanup architecture
+
+Suggested tables: `storage_objects`, `storage_references`, `retention_policies`, `cleanup_jobs`, `cleanup_job_items`, `storage_usage_snapshots`, and `retention_holds`.
+
+- Store object metadata and relational records in D1; keep large binary data out of D1. Select an object-storage provider only after account availability, cost, and payment requirements are verified.
+- Every upload is subject to configured size/count/type limits and actual content validation. Do not use base64 columns for photos or attachments.
+- Build a scheduled cleanup worker with dry-run mode, bounded batches, idempotent item state, retries, and a final report. Start with disposable records only.
+- Orphan detection must use a grace period and a complete reference scan; object deletion happens only after the grace window and a second existence/reference check.
+- Retention policies are versioned and approved. Holds override expiry. Protected classes include audit events, official decisions, attendance records, and finance evidence unless an approved retention schedule says otherwise.
+- Provide quota thresholds, warning alerts, usage snapshots, and an administrator dashboard. A cleanup routine reduces waste but cannot guarantee capacity will never be exhausted.
+- Never run bulk deletion as an unreviewed cron job. Dry-run preview and explicit authorization precede destructive cleanup.
+
+## 24. New security and reliability requirements
+
+- Poll approval binds to the exact revision; member eligibility is checked on every ballot submission.
+- Share links never bypass login or audience authorization for member-only polls.
+- Anonymous ballot design must avoid direct identity-choice joins and clearly disclose realistic anonymity limitations.
+- Invitation token digests only; no raw tokens in logs, analytics, or D1.
+- Payment webhooks require signature verification and idempotency.
+- Email provider credentials never enter application tables or client payloads.
+- Email failover must handle uncertain provider acceptance and duplicate-send risk.
+- Inbound mail is untrusted input: sanitize HTML, constrain attachments, verify provider signatures, and enforce mailbox authorization.
+- Cleanup jobs must be dry-run-first, resumable, bounded, and protected by retention holds.
+
+## 25. Architecture acceptance checklist additions
+
+- [ ] Poll approvals are revision-bound and ballot writes are idempotent.
+- [ ] Member voting requires server-side authentication and audience eligibility.
+- [ ] Application stages, fee verification, viva, admission, and account activation are independently represented.
+- [ ] Single-use invitation redemption is atomic and replay-safe.
+- [ ] Email templates are safe, versioned, and separately approved.
+- [ ] Outbound mail uses a provider adapter/outbox and protected secrets.
+- [ ] Inbound correspondence is gated on verified receiving-provider capability.
+- [ ] Internal messages enforce participant/channel access.
+- [ ] Media stays out of D1; quotas and cleanup jobs are observable.
+- [ ] Retention holds and protected record classes block unsafe cleanup.
