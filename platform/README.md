@@ -6,7 +6,7 @@ It is intentionally isolated from the root static website during Phase 1. The ex
 
 ## Requirements
 
-- Node.js 22.12 or newer
+- Node.js 22.22 or newer
 - npm 10 or newer
 - Wrangler 4 (installed from this package)
 
