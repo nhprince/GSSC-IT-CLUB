@@ -242,7 +242,7 @@ Let Better Auth manage the user, session, account, verification, and plugin sche
 |---|---|
 | applications | Original student application and review lifecycle |
 | application_events | Application review and decision history |
-| members | Canonical admitted-member record only |
+| club_members | Canonical admitted-member record only; separate from the legacy registration table |
 | membership_events | Admission, activation, suspension, resignation, alumni transitions |
 | member_accounts | Link member record to Better Auth user |
 | member_media | Binary media and document metadata, one asset per row |
@@ -282,7 +282,7 @@ Let Better Auth manage the user, session, account, verification, and plugin sche
 
 ### 6.4 Application/member separation
 
-Current members rows are applicant submissions. They must be migrated to applications (or an equivalent clearly named table). A new members table represents admitted members only.
+Current legacy members rows are applicant submissions. They must be migrated to applications (or an equivalent clearly named table). The new club_members table represents admitted members only. Keep the legacy table untouched until the migration has been rehearsed and backed up.
 
 Map the legacy confirmation_status and confirmed_at to receipt_email_status and receipt_email_sent_at. Never map them to application_status=approved or membership_status=active.
 
