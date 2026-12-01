@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS user_role_assignments (
   scope_type TEXT NOT NULL DEFAULT 'global'
     CHECK (scope_type IN ('global', 'committee', 'project', 'event', 'module')),
   scope_id TEXT,
-  valid_from TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  valid_from TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   valid_until TEXT,
   revoked_at TEXT,
   assigned_by_user_id TEXT REFERENCES "user"(id) ON DELETE SET NULL,
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS user_permission_assignments (
   scope_type TEXT NOT NULL DEFAULT 'global'
     CHECK (scope_type IN ('global', 'committee', 'project', 'event', 'module')),
   scope_id TEXT,
-  valid_from TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  valid_from TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
   valid_until TEXT,
   revoked_at TEXT,
   assigned_by_user_id TEXT REFERENCES "user"(id) ON DELETE SET NULL,
