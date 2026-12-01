@@ -211,6 +211,23 @@ describe("reviewed member CSV import", () => {
     ).rejects.toMatchObject({ code: "FILE_TOO_LARGE" });
   });
 
+  it("rejects impossible calendar dates instead of normalizing them", async () => {
+    const csv = [
+      "Member Number,Full Name,Department,Session,Joined At",
+      `${memberNumber()},Invalid Date,Science,2025-2026,2026-02-30`,
+    ].join("\\n");
+    const result = await preview(csv);
+
+    expect(result).toMatchObject({
+      totalRows: 1,
+      acceptedRows: 0,
+      rejectedRows: 1,
+    });
+    expect(result.rowErrors).toEqual([
+      { rowNumber: 2, codes: ["INVALID_JOINED_AT"] },
+    ]);
+  });
+
   it("detects duplicate IDs and refuses partial commits", async () => {
     const number = memberNumber();
     const csv = [
