@@ -145,6 +145,54 @@ describe("Platform Owner bootstrap", () => {
     ).rejects.toThrow(/missing, expired, revoked, or already consumed/i);
   });
 
+  it("rolls back owner creation and challenge consumption when the audit write fails", async () => {
+    const now = new Date("2026-12-01T10:30:00.000Z");
+    const challenge = await issueChallenge("audit-rollback", now);
+    const email = `audit-rollback-${crypto.randomUUID()}@example.test`;
+    const userId = await createVerifiedCredential(email);
+
+    await getDb().prepare(
+      `CREATE TRIGGER bootstrap_test_reject_completion_audit
+       BEFORE INSERT ON audit_events
+       WHEN NEW.event_key = 'platform_owner.bootstrap_completed'
+       BEGIN
+         SELECT RAISE(ABORT, 'synthetic owner audit failure');
+       END`,
+    ).run();
+
+    try {
+      await expect(
+        completePlatformOwnerBootstrap(getDb(), {
+          environment: "preview",
+          configuredEnvironment: "preview",
+          challengeSha256: challenge.digest,
+          userId,
+          email,
+          operator: "synthetic-operator",
+          reason: "Synthetic rollback verification",
+          now: now.toISOString(),
+        }),
+      ).rejects.toThrow(/synthetic owner audit failure/i);
+    } finally {
+      await getDb()
+        .prepare("DROP TRIGGER IF EXISTS bootstrap_test_reject_completion_audit")
+        .run();
+    }
+
+    const owner = await getDb()
+      .prepare("SELECT user_id FROM platform_owners LIMIT 1")
+      .first();
+    const challengeRow = await getDb()
+      .prepare(
+        "SELECT consumed_at FROM platform_owner_bootstrap_challenges WHERE id = ?",
+      )
+      .bind(challenge.challengeId)
+      .first<{ consumed_at: string | null }>();
+
+    expect(owner).toBeNull();
+    expect(challengeRow?.consumed_at).toBeNull();
+  });
+
   it("assigns one owner exactly once under concurrent attempts and audits the operator", async () => {
     const now = new Date("2026-12-01T11:00:00.000Z");
     const challenge = await issueChallenge("concurrent-attempt", now);
