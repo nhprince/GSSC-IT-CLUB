@@ -23,6 +23,7 @@ The user explicitly retired the Cloudflare Pages project `ahama-academi` and its
 - The current configuration requires a 12-character minimum password and supports up to 128 characters.
 - Authentication endpoints return 503 in environments without their required D1 binding and auth secrets.
 - No real owner, executive, officer, or member identity is created by the foundation migrations or synthetic tests.
+- The Phase 3 roster schema does not store personal contact details, guardian details, home address, date of birth, blood group, identity documents, or attendance history. Directory-safe profiles are stored separately and are unlisted by default.
 
 Email verification, password-reset delivery, account invitation, rate limiting policy, session/device management UI, optional OAuth/passkeys, and operational recovery must be implemented and tested before production activation. Do not treat the current auth wiring as a production-ready onboarding system.
 
