@@ -189,7 +189,7 @@ describe("reviewed member CSV import", () => {
     const formulaCsv = [
       "Member Number,Full Name,Department,Session,Joined At",
       "=1+1,Formula,Science,2025-2026,2026-01-01",
-    ].join("\\n");
+    ].join("\n");
     const formulaPreview = await preview(formulaCsv);
     expect(formulaPreview.rowErrors).toEqual([
       { rowNumber: 2, codes: ["FORMULA_CELL"] },
@@ -198,7 +198,7 @@ describe("reviewed member CSV import", () => {
     const sensitiveCsv = [
       "Member Number,Full Name,Email,Department,Session,Joined At",
       "C-123,Private Person,private@example.test,Science,2025-2026,2026-01-01",
-    ].join("\\n");
+    ].join("\n");
     await expect(preview(sensitiveCsv)).rejects.toMatchObject({
       code: "SENSITIVE_COLUMNS",
     });
@@ -216,7 +216,7 @@ describe("reviewed member CSV import", () => {
     const csv = [
       "Member Number,Full Name,Department,Session,Joined At",
       `${memberNumber()},Invalid Date,Science,2025-2026,2026-02-30`,
-    ].join("\\n");
+    ].join("\n");
     const result = await preview(csv);
 
     expect(result).toMatchObject({
