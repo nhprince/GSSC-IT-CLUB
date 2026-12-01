@@ -109,8 +109,10 @@ export async function createClubMember(
   if (sourceType !== "csv" && sourceBatchId) {
     throw new Error("Only CSV-created members may reference an import batch.");
   }
-  if (sourceType === "approved_application" && !sourceReference) {
-    throw new Error("Approved-application records require an opaque application reference.");
+  if (sourceType === "approved_application") {
+    throw new Error(
+      "Approved-application activation is unavailable until the admission workflow verifies an approved decision.",
+    );
   }
 
   if (sourceType === "csv") {
