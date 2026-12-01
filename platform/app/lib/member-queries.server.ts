@@ -136,7 +136,7 @@ export async function listManagedMembers(
   if (search) {
     const pattern = `%${escapeLike(search)}%`;
     clauses.push(
-      "(member_number LIKE ? ESCAPE '\\\\' OR display_name LIKE ? ESCAPE '\\\\' OR COALESCE(department, '') LIKE ? ESCAPE '\\\\')",
+      "(member_number LIKE ? ESCAPE '\' OR display_name LIKE ? ESCAPE '\' OR COALESCE(department, '') LIKE ? ESCAPE '\')",
     );
     values.push(pattern, pattern, pattern);
   }
