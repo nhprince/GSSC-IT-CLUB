@@ -151,7 +151,8 @@ describe("reviewed member CSV import", () => {
     expect(batch?.expires_at).toBeTruthy();
     expect(batch?.summary_json).not.toContain("Synthetic Member");
     expect(batch?.summary_json).not.toContain(result.rows[0].memberNumber);
-    expect(batch?.mapping_json).toContain("Member Number");
+    expect(batch?.mapping_json).toContain('"memberNumber":0');
+    expect(batch?.mapping_json).not.toContain("Member Number");
 
     const audit = await getDb().prepare(
       `SELECT event_key, actor_user_id, target_type, target_id, metadata_json
