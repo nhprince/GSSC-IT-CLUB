@@ -142,13 +142,7 @@ export async function createClubMember(
   const statusEventId = crypto.randomUUID();
   const auditEventId = crypto.randomUUID();
   const changeSource =
-    sourceType === "csv"
-      ? "csv"
-      : sourceType === "approved_application"
-        ? "admission"
-        : sourceType === "manual"
-          ? "manual"
-          : "system";
+    sourceType === "csv" ? "csv" : sourceType === "manual" ? "manual" : "system";
 
   await db.batch([
     db
