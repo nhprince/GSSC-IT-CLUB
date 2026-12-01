@@ -12,7 +12,7 @@
 - Never bind the preview Worker to `gssc_it_club_db` or any unrelated application's database.
 - Do not reuse a D1 database merely because it appears small or inactive. Verify owner, application bindings, tables, records, backups, and usage before any destructive resource operation.
 
-The user explicitly retired the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti`; both were deleted and verified absent. The separate GitHub source repository `nhprince/ahama-academi-anti` was left untouched. A dedicated APAC preview database, `gssc-it-club-platform-preview` (UUID `43ba4769-0770-42de-8e56-21f4ce24cdbb`), was created. Migrations `0001`–`0004` have been applied successfully to it. Phase 3 roster tables are present and empty; no member rows were imported. The account is back at its 10-database limit (10 of 10 slots occupied); no spare D1 slot remains.
+The user explicitly retired the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti`; both were deleted and verified absent. The separate GitHub source repository `nhprince/ahama-academi-anti` was left untouched. A dedicated APAC preview database, `gssc-it-club-platform-preview` (UUID `43ba4769-0770-42de-8e56-21f4ce24cdbb`), was created. Migrations `0001`–`0005` have been applied successfully to it. Phase 3 roster tables and SEC-002 bootstrap challenge table are present and empty. There are no real preview user accounts, sessions, owner assignments, or bootstrap challenges; no member rows were imported. The account is back at its 10-database limit (10 of 10 slots occupied); no spare D1 slot remains.
 
 ## 2. Authentication baseline
 
@@ -45,15 +45,26 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - The owner row is stored separately in `platform_owners`, constrained to a singleton.
 - Database triggers block ordinary UPDATE and DELETE operations against the owner row.
 - Ordinary admin UI/API flows must never remove, demote, disable, or replace the Platform Owner.
-- The SEC-002 feature branch adds a local operator-only CLI; it does not add a public Worker route or CI-created owner.
-- The CLI is pinned to the isolated preview account, D1 UUID, and auth origin, and currently rejects every environment except `preview`.
+- SEC-002 is merged in PR #9 and adds a local operator-only CLI; it does not add a public Worker route or CI-created owner.
+- The CLI is pinned to the isolated preview account, D1 UUID, and auth origin, and rejects every environment except `preview`.
 - The CLI creates or verifies an identity through a Better Auth API, requires a verified email and credential record, and then uses a short-lived random challenge whose SHA-256 digest alone is stored.
 - Owner insert, challenge consumption, and bootstrap audit are written in one D1 batch; the owner singleton triggers continue to block ordinary update/delete.
 - Never hardcode a real email address, user ID, bootstrap password, challenge, API key, or auth secret into source code or migrations.
 - The operator label is supplied at the terminal and is recorded for audit; Cloudflare account activity logs remain independent infrastructure evidence.
 - Owner transfer/recovery is separate from normal delegation. A tested break-glass transfer command is not implemented; the policy/runbook is documented, but this remains a production activation blocker.
 
-## 5. Authorization policy
+## 5. Member import data handling
+
+- CSV uploads are parsed in Worker memory; uploaded bytes and raw row values are not persisted to D1, object storage, audit metadata, or logs.
+- Only selected header mapping, a SHA-256 checksum, sanitized source label, expiry, row counts, and aggregate error codes are stored for an import preview.
+- The importer rejects malformed UTF-8/CSV, formula-like cells, and headers suggesting private contact, guardian, address, identity, photo, or similar personal data.
+- Import previews expire after 24 hours and are limited to 25 non-empty data rows per atomic batch.
+- Commit requires explicit confirmation, a reason, the same file checksum, a fresh member-number duplicate check, and zero rejected rows.
+- Batch status change, member rows, initial status events, and audit events are committed in one bounded D1 batch. A failure rolls back the entire batch.
+- Committed import provenance is retained; there is no deletion of official member/import history through the import service.
+- The current MEM-002 feature branch adds the service and synthetic tests only; no upload route, roster admin UI, or legacy D1 import is included in this slice.
+
+## 6. Authorization policy
 
 - Authentication identifies the user; server-side club RBAC determines what the user may do.
 - Route loaders/actions must call server-side permission guards. Client-only checks are not security controls.
@@ -65,7 +76,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - CMS publication and poll approval remain reserved for executive assignments; they cannot be handed to ordinary editors/drafters through individual permission grants.
 - Unauthorized requests must fail closed.
 
-## 6. Audit integrity
+## 7. Audit integrity
 
 - Sensitive grants/revocations and domain actions should emit actor, action, target, time, reason, and relevant metadata.
 - Audit rows are append-only; database triggers reject ordinary UPDATE and DELETE.
@@ -73,7 +84,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - Retention, export, access, and backup of audit history require a separate policy; do not include audit history in automated cleanup.
 - The initial schema and helper provide the append-only foundation. All relevant feature routes still need to call the audit service.
 
-## 7. Test and migration rules
+## 8. Test and migration rules
 
 - Use synthetic identities and synthetic data in tests.
 - Test public signup denial, owner immutability, executive privilege boundaries, expiry, revocation, scope isolation, and audit append-only behavior.
@@ -82,7 +93,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - Before production migration, create and verify a recoverable backup/export and rehearse migration against a sanitized copy.
 - Do not enable production auth, membership, or attendance until a dedicated production database, secrets, bootstrap procedure, and tested rollback/forward-fix plan exist.
 
-## 8. Production activation checklist
+## 9. Production activation checklist
 
 - [ ] Dedicated production platform D1 provisioned and backed up.
 - [x] Dedicated non-production D1 provisioned for preview/testing; migrations `0001`–`0004` applied and roster tables verified empty.
