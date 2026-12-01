@@ -4,6 +4,7 @@ import {
   Link,
   redirect,
   useActionData,
+  useLoaderData,
 } from "react-router";
 import type { Route } from "./+types/admin.members.new";
 
@@ -132,6 +133,7 @@ export function meta({}: Route.MetaArgs) {
 }
 
 export default function AdminMemberCreate() {
+  const loaderData = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
 
   return (
@@ -212,7 +214,7 @@ export default function AdminMemberCreate() {
             <label>
               <span>Initial membership status <i>*</i></span>
               <select name="membershipStatus" defaultValue="active" required>
-                {MEMBER_STATUSES.map((status) => (
+                {loaderData.availableStatuses.map((status) => (
                   <option key={status} value={status}>{status}</option>
                 ))}
               </select>
