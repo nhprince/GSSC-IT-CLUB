@@ -125,6 +125,7 @@ GSSC-IT-CLUB/
 │   ├── ARCHITECTURE.md
 │   ├── ROADMAP.md
 │   ├── SECURITY.md
+│   ├── PLATFORM-OWNER-RECOVERY.md
 │   └── OPERATIONS.md
 ├── workers/
 │   └── app.ts
@@ -186,6 +187,11 @@ Use Better Auth for:
 Do not use the existing shared ADMIN_PASSWORD for the future account system. It may remain temporarily while the new system is built, then be retired after officer accounts are provisioned and tested.
 
 ### 5.2 User onboarding
+
+- The initial Platform Owner identity is provisioned by a local operator-only CLI, never through a public HTTP route or automatic deployment.
+- The bootstrap requires a verified email, a credential password, an environment-pinned short-lived challenge, and an empty singleton owner table. Owner row, challenge consumption, and audit event are committed together.
+- The current implementation is preview-only. It is not a production onboarding path.
+- Owner transfer and recovery are separate break-glass operations; normal executive delegation cannot alter technical ownership. A tested transfer procedure remains a production blocker.
 
 - No open officer/admin registration.
 - Officers are invited by an authorized account administrator.

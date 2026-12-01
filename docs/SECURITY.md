@@ -12,7 +12,7 @@
 - Never bind the preview Worker to `gssc_it_club_db` or any unrelated application's database.
 - Do not reuse a D1 database merely because it appears small or inactive. Verify owner, application bindings, tables, records, backups, and usage before any destructive resource operation.
 
-The user explicitly retired the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti`; both were deleted and verified absent. The separate GitHub source repository `nhprince/ahama-academi-anti` was left untouched. A dedicated APAC preview database, `gssc-it-club-platform-preview` (UUID `43ba4769-0770-42de-8e56-21f4ce24cdbb`), was created. The three current platform migrations were applied successfully to it. The account is back at its 10-database limit (10 of 10 slots occupied); no spare D1 slot remains.
+The user explicitly retired the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti`; both were deleted and verified absent. The separate GitHub source repository `nhprince/ahama-academi-anti` was left untouched. A dedicated APAC preview database, `gssc-it-club-platform-preview` (UUID `43ba4769-0770-42de-8e56-21f4ce24cdbb`), was created. Migrations `0001`–`0004` have been applied successfully to it. Phase 3 roster tables are present and empty; no member rows were imported. The account is back at its 10-database limit (10 of 10 slots occupied); no spare D1 slot remains.
 
 ## 2. Authentication baseline
 
@@ -25,7 +25,7 @@ The user explicitly retired the Cloudflare Pages project `ahama-academi` and its
 - No real owner, executive, officer, or member identity is created by the foundation migrations or synthetic tests.
 - The Phase 3 roster schema does not store personal contact details, guardian details, home address, date of birth, blood group, identity documents, or attendance history. Directory-safe profiles are stored separately and are unlisted by default.
 
-Email verification, password-reset delivery, account invitation, rate limiting policy, session/device management UI, optional OAuth/passkeys, and operational recovery must be implemented and tested before production activation. Do not treat the current auth wiring as a production-ready onboarding system.
+The current security feature branch configures email verification and one-hour password-reset delivery through Resend; the Worker requires `RESEND_API_KEY` and `EMAIL_FROM` to be configured before those flows can deliver mail. Password reset revokes existing sessions. These flows still require provider configuration and end-to-end delivery/recovery drills. Account invitation, rate limiting/abuse policy, session/device management UI, optional OAuth/passkeys, and operational recovery remain incomplete. Do not treat the current auth wiring as a production-ready onboarding system.
 
 ## 3. Secrets and origin controls
 
@@ -45,10 +45,13 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - The owner row is stored separately in `platform_owners`, constrained to a singleton.
 - Database triggers block ordinary UPDATE and DELETE operations against the owner row.
 - Ordinary admin UI/API flows must never remove, demote, disable, or replace the Platform Owner.
-- The initial owner identity must be created only through a controlled, one-time bootstrap process after account verification and environment checks.
-- Never hardcode a real email address, user ID, bootstrap password, or secret into source code or migrations.
-- Owner transfer/recovery must be a documented break-glass operation, separately reviewed, performed by a trusted operator, and recorded in an independently preserved audit trail.
-- No owner bootstrap or break-glass endpoint is included in the current Phase 2 branch.
+- The SEC-002 feature branch adds a local operator-only CLI; it does not add a public Worker route or CI-created owner.
+- The CLI is pinned to the isolated preview account, D1 UUID, and auth origin, and currently rejects every environment except `preview`.
+- The CLI creates or verifies an identity through a Better Auth API, requires a verified email and credential record, and then uses a short-lived random challenge whose SHA-256 digest alone is stored.
+- Owner insert, challenge consumption, and bootstrap audit are written in one D1 batch; the owner singleton triggers continue to block ordinary update/delete.
+- Never hardcode a real email address, user ID, bootstrap password, challenge, API key, or auth secret into source code or migrations.
+- The operator label is supplied at the terminal and is recorded for audit; Cloudflare account activity logs remain independent infrastructure evidence.
+- Owner transfer/recovery is separate from normal delegation. A tested break-glass transfer command is not implemented; the policy/runbook is documented, but this remains a production activation blocker.
 
 ## 5. Authorization policy
 
@@ -82,8 +85,8 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 ## 8. Production activation checklist
 
 - [ ] Dedicated production platform D1 provisioned and backed up.
-- [x] Dedicated non-production D1 provisioned for preview/testing and initial migrations applied.
-- [x] Preview Worker deployed from the Phase 2 feature branch; preview auth secret binding installed and `/healthz` smoke test passed.
+- [x] Dedicated non-production D1 provisioned for preview/testing; migrations `0001`–`0004` applied and roster tables verified empty.
+- [x] Preview Worker deployed from reviewed feature branches; preview D1 and `BETTER_AUTH_SECRET` bindings verified, and the configured deployment workflow includes a `/healthz` smoke test.
 - [ ] Auth secrets and URL origins configured per environment.
 - [ ] Email delivery provider and templates verified for login/recovery/invitations.
 - [ ] Owner bootstrap procedure tested without a hardcoded identity or secret.
