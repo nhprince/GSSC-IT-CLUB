@@ -32,6 +32,10 @@ function memberNumber() {
   return `C-${crypto.randomUUID().replace(/-/g, "").slice(0, 10).toUpperCase()}`;
 }
 
+function csvCell(value: string) {
+  return `"${value.replace(/"/g, '""')}"`;
+}
+
 function validCsv(overrides: {
   firstNumber?: string;
   secondNumber?: string;
@@ -42,7 +46,7 @@ function validCsv(overrides: {
   const firstName = overrides.firstName ?? "Synthetic Member, One";
   return [
     "Member Number,Full Name,Department,Session,Joined At",
-    `${firstNumber}," ${firstName} ",Science,2025-2026,2026-01-02`,
+    `${firstNumber},${csvCell(` ${firstName} `)},Science,2025-2026,2026-01-02`,
     `${secondNumber},Synthetic Member Two,Arts,2025-2026,2026-01-03`,
   ].join("\r\n");
 }
