@@ -52,6 +52,9 @@ jobs:
       - name: Build preview environment
         run: npm run build
 
+      - name: Apply migrations to isolated preview D1
+        run: npm run db:migrate:preview
+
       - name: Deploy preview Worker
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
