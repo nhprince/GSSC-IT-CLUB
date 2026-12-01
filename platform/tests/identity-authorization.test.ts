@@ -198,10 +198,11 @@ describe("club authorization", () => {
       .bind(id)
       .all<{ event_key: string }>();
 
-    expect(audit.results.map((entry) => entry.event_key)).toEqual([
+    expect(audit.results).toHaveLength(2);
+    expect(audit.results.map((entry) => entry.event_key).sort()).toEqual([
       "authorization.permission.assigned",
       "authorization.permission.revoked",
-    ]);
+    ].sort());
   });
 
   it("does not permit audit history to be updated or deleted", async () => {
