@@ -2,6 +2,8 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 import { getPlatformProxy } from "wrangler";
 
 import { createBootstrapAuth } from "../app/lib/auth.server.ts";
@@ -80,15 +82,44 @@ function promptHidden(label) {
 
 async function withPreviewDatabase(task) {
   const environment = "preview";
+  const expectedAccountId = "89f7e2d36d8ec57f55770ee400685f53";
+  const expectedDatabaseId = "43ba4769-0770-42de-8e56-21f4ce24cdbb";
+  const configuredAccountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+
+  if (
+    configuredAccountId !== expectedAccountId ||
+    !process.env.CLOUDFLARE_API_TOKEN?.trim()
+  ) {
+    throw new Error(
+      "Set CLOUDFLARE_ACCOUNT_ID to the documented GSSC account and provide a scoped CLOUDFLARE_API_TOKEN in the current terminal.",
+    );
+  }
+
+  const configPath = fileURLToPath(new URL("../wrangler.jsonc", import.meta.url));
+  const config = JSON.parse(await readFile(configPath, "utf8"));
+  const previewDatabase = config.env?.preview?.d1_databases?.find(
+    (database) => database.binding === "DB",
+  );
+
+  if (previewDatabase?.database_id !== expectedDatabaseId) {
+    throw new Error(
+      "The preview D1 binding in platform/wrangler.jsonc does not match the dedicated GSSC preview database. Refusing to continue.",
+    );
+  }
+
   const proxy = await getPlatformProxy({
+    configPath,
     environment,
     remoteBindings: true,
   });
 
   try {
     assertBootstrapEnvironment(environment, proxy.env.APP_ENV);
-    if (!proxy.env.DB || !proxy.env.BETTER_AUTH_URL) {
-      throw new Error("The selected preview environment is missing its D1 or auth URL binding.");
+    if (
+      !proxy.env.DB ||
+      proxy.env.BETTER_AUTH_URL !== "https://gssc-it-club-platform-preview.nurulhudaprince18.workers.dev"
+    ) {
+      throw new Error("The selected preview environment is missing its expected D1/auth origin bindings.");
     }
     return await task(proxy.env);
   } finally {
