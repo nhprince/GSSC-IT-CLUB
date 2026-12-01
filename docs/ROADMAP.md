@@ -48,14 +48,14 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [x] Provision dedicated APAC preview D1 `gssc-it-club-platform-preview` (`43ba4769-0770-42de-8e56-21f4ce24cdbb`).
 - [x] Bind that database only in Wrangler's named `preview` environment; preserve local D1 as a separate emulator.
 - [x] Apply migrations `0001`–`0003` to the new preview database and verify Better Auth/RBAC/audit tables and protection triggers.
-- [ ] Deploy the preview Worker and verify its actual workers.dev health endpoint.
-- [ ] Install a unique `BETTER_AUTH_SECRET` for the preview Worker and verify the authentication route (public signup must remain disabled).
+- [x] Deploy the preview Worker from the Phase 2 feature branch and verify its workers.dev `/healthz` endpoint.
+- [x] Install a unique preview `BETTER_AUTH_SECRET` and verify the Worker has the secret binding; [ ] complete a remote authentication-route smoke test (public signup must remain disabled).
 - [ ] Add browser/E2E coverage and complete the wider accessibility/design-system audit.
 - [ ] Design and rehearse production deployment/cutover workflows; do not attach the production domain yet.
 
 **Infrastructure retirement:** At the user's explicit request, the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti` were deleted and verified absent. The separate GitHub repository `nhprince/ahama-academi-anti` was preserved. The replacement preview D1 database was created and initialized. The account is back at its 10-database limit (10 of 10 slots occupied). The live GSSC registration database `gssc_it_club_db` remains untouched and is never used by preview.
 
-**Current validation:** PR #2 was merged. The latest Phase 2 GitHub Actions run passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
+**Current validation:** PR #2 was merged. Phase 2 CI passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The dedicated preview Worker was then deployed successfully from `feat/phase-2-identity-rbac-audit` (GitHub Actions run `46574868452`); remote D1 migrations `0001`–`0003` are registered, the `/healthz` smoke test passed, and the Worker has the preview D1 and `BETTER_AUTH_SECRET` bindings. An earlier accidental dispatch from `main` deployed the older foundation build, but the subsequent feature-branch deployment replaced it. The preview workflow now rejects dispatches from `main`. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
 
 **Exit criteria:** The app builds and passes automated tests; the preview Worker is deployed and health-checked; preview database resources are isolated; no production database/domain dependency exists.
   
@@ -81,7 +81,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 ### Still required before this phase is production-ready
 
 - [x] Complete the latest CI run after the preview Wrangler binding type correction (typecheck, 11 Worker-runtime tests, and production build passed).
-- [ ] Deploy the preview Worker and install a unique preview `BETTER_AUTH_SECRET`.
+- [x] Deploy the preview Worker and install a unique preview `BETTER_AUTH_SECRET` (feature-branch deployment verified; remote auth-route smoke test remains).
 - [ ] Add a secure one-time bootstrap procedure for the initial Platform Owner; do not hardcode a real email, user ID, or secret.
 - [ ] Provision verified President and Vice President accounts through a reviewed process and seed executive assignments from approved office-holder records.
 - [ ] Add email verification, password-reset delivery, session/device management, account revocation, and recovery workflows.
