@@ -1,5 +1,3 @@
--- Better Auth core schema for its built-in SQLite/D1 adapter.
--- Keep Better Auth's canonical model/column names; do not rename them casually.
 CREATE TABLE IF NOT EXISTS "user" (
   "id" TEXT PRIMARY KEY NOT NULL,
   "name" TEXT NOT NULL,
