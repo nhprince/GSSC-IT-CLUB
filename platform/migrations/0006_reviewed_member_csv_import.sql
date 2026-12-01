@@ -7,6 +7,13 @@ ALTER TABLE member_import_batches
 ALTER TABLE member_import_batches
   ADD COLUMN expires_at TEXT;
 
+ALTER TABLE member_import_batches
+  ADD COLUMN commit_id TEXT;
+
+CREATE UNIQUE INDEX IF NOT EXISTS member_import_batches_commit_id_idx
+  ON member_import_batches(commit_id)
+  WHERE commit_id IS NOT NULL;
+
 CREATE INDEX IF NOT EXISTS member_import_batches_expiry_idx
   ON member_import_batches(status, expires_at);
 
