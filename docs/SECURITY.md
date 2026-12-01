@@ -7,12 +7,13 @@
 
 - The root Pages website and legacy registration application remain separate production services.
 - Local development uses Wrangler's local D1 emulator and synthetic fixtures only.
-- A remote preview requires its own dedicated non-production D1 database.
+- Local development uses the Wrangler local D1 emulator.
+- Remote preview uses the dedicated `gssc-it-club-platform-preview` database only.
 - Production must use a separate dedicated platform D1 database and secrets.
-- Never bind the preview Worker to `gssc_it_club_db`, `ahama-db-anti`, or any unrelated application's database.
+- Never bind the preview Worker to `gssc_it_club_db` or any unrelated application's database.
 - Do not reuse a D1 database merely because it appears small or inactive. Verify owner, application bindings, tables, records, backups, and usage before any destructive resource operation.
 
-The connected Cloudflare account was observed at its 10-database limit. The D1 database `ahama-db-anti` is bound to the production `ahama-academi` Pages application and contains application tables and records. It was preserved. Database capacity must be resolved without deleting another application's data.
+The user explicitly retired the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti`; both were deleted and verified absent. The separate GitHub source repository `nhprince/ahama-academi-anti` was left untouched. A dedicated APAC preview database, `gssc-it-club-platform-preview` (UUID `43ba4769-0770-42de-8e56-21f4ce24cdbb`), was created. The three current platform migrations were applied successfully to it. The account now has 9 of 10 D1 slots occupied.
 
 ## 2. Authentication baseline
 
@@ -80,7 +81,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 ## 8. Production activation checklist
 
 - [ ] Dedicated production platform D1 provisioned and backed up.
-- [ ] Dedicated non-production D1 provisioned for preview/testing.
+- [x] Dedicated non-production D1 provisioned for preview/testing and initial migrations applied.
 - [ ] Auth secrets and URL origins configured per environment.
 - [ ] Email delivery provider and templates verified for login/recovery/invitations.
 - [ ] Owner bootstrap procedure tested without a hardcoded identity or secret.
