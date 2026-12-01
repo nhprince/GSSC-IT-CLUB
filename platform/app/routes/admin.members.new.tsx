@@ -18,7 +18,7 @@ import {
   ManualAdmissionConfirmationError,
 } from "../lib/member-admin.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
-import { MEMBER_STATUSES, type MemberStatus } from "../lib/members.server";
+import { MEMBER_STATUSES, type MemberStatus } from "../lib/members.shared";
 
 function formText(formData: FormData, key: string, maxLength: number, optional = false) {
   const value = formData.get(key);
