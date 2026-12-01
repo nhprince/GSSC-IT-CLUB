@@ -55,9 +55,11 @@ The manually dispatched **Platform Preview Deploy** workflow performs:
 1. dependency installation, type generation, strict TypeScript checks and Worker tests;
 2. production build for the named preview environment;
 3. remote migration application to `gssc-it-club-platform-preview`;
-4. deployment of `gssc-it-club-platform-preview` to its workers.dev URL.
+4. deployment of `gssc-it-club-platform-preview` to its workers.dev URL;
+5. installation of the `BETTER_AUTH_SECRET` Worker secret;
+6. retrying a `/healthz` smoke test.
 
-Configure these GitHub repository secrets before running the workflow:
+Configure these GitHub repository secrets before running the workflow. Dispatch the workflow from the reviewed feature branch; the workflow explicitly rejects `main` to prevent an older main-branch build from replacing the shared preview:
 
 - `CLOUDFLARE_API_TOKEN` — a Cloudflare API token limited to the required Workers Scripts and D1 permissions for this account.
 - `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account identifier.
@@ -69,7 +71,7 @@ Generate a high-entropy value locally (do not send it in chat) with Node.js:
 node -p "require('node:crypto').randomBytes(48).toString('base64url')"
 ```
 
-Save that value as the GitHub repository secret `BETTER_AUTH_SECRET`. The preview workflow validates its length and installs it using Wrangler after the Worker deployment. Do not reuse a production secret. No custom production domain is attached.
+Save that value as the GitHub repository secret `BETTER_AUTH_SECRET`. The preview workflow validates its length and installs it using Wrangler after the Worker deployment. Do not reuse a production secret. No custom production domain is attached. The Phase 2 feature-branch preview deployment passed on December 1, 2026; its three D1 migrations, Worker deployment, auth-secret installation, and `/healthz` smoke test completed successfully.
 
 ## Identity and authorization
 
