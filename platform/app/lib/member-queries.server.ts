@@ -105,7 +105,7 @@ function normalizePageSize(value: number | undefined) {
 }
 
 function escapeLike(value: string) {
-  return value.replace(/[\\%_]/g, (character) => `\\${character}`);
+  return value.replace(/[!%_]/g, (character) => `!${character}`);
 }
 
 /**
@@ -136,7 +136,7 @@ export async function listManagedMembers(
   if (search) {
     const pattern = `%${escapeLike(search)}%`;
     clauses.push(
-      "(member_number LIKE ? ESCAPE '\' OR display_name LIKE ? ESCAPE '\' OR COALESCE(department, '') LIKE ? ESCAPE '\')",
+      "(member_number LIKE ? ESCAPE '!' OR display_name LIKE ? ESCAPE '!' OR COALESCE(department, '') LIKE ? ESCAPE '!')",
     );
     values.push(pattern, pattern, pattern);
   }
