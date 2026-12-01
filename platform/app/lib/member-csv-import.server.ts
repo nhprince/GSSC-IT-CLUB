@@ -191,7 +191,9 @@ function sanitizeSourceLabel(value: string) {
 }
 
 async function sha256Hex(bytes: Uint8Array) {
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  const digest = await crypto.subtle.digest("SHA-256", buffer);
   return Array.from(new Uint8Array(digest), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
@@ -213,7 +215,9 @@ function decodeUtf8(bytes: Uint8Array) {
   assertCsvBytes(bytes);
   let text: string;
   try {
-    text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+    const buffer = new ArrayBuffer(bytes.byteLength);
+    new Uint8Array(buffer).set(bytes);
+    text = new TextDecoder("utf-8", { fatal: true }).decode(buffer);
   } catch {
     throw new MemberCsvImportError(
       "INVALID_UTF8",
