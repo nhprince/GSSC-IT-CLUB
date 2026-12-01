@@ -63,11 +63,14 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - Batch status change, member rows, initial status events, and audit events are committed in one bounded D1 batch. A failure rolls back the entire batch.
 - Committed import provenance is retained; there is no deletion of official member/import history through the import service.
 - MEM-002 service logic is merged in PR #10; the current roster-admin branch adds read-only administrative list/detail pages.
-- The current admin pages require a verified Better Auth session and server-side `members.manage` permission; `members.directory.read` alone is insufficient.
+- The admin pages require a verified Better Auth session and server-side `members.manage` permission; `members.directory.read` alone is insufficient.
+- Manual record creation is a record-entry operation, not an admission decision. The route requires explicit confirmation that an authorized club decision already recognized the person as a member; the server-side helper independently enforces that confirmation.
+- Manual creation preserves `source_type='manual'`, the actor, reason, optional decision reference, initial lifecycle event, and audit event. It rejects application-backed activation because the admissions decision workflow is not implemented.
+- Status changes require a non-empty reason and use optimistic concurrency; member row, append-only status event, and audit event are committed in one D1 batch.
 - Administrative roster queries return only approved canonical membership/provenance fields. They exclude contact, guardian, address, DOB, blood-group, identity-document, and attendance data.
 - List and detail reads generate audit events. Search text is deliberately not written to audit metadata.
 - Routes send `Cache-Control: private, no-store`; no protected roster data is intended for shared caches.
-- CSV upload/review UI and manual create/status-change forms remain separate work; no legacy D1 import is included.
+- PR #11 delivered read-only roster list/detail. The current `feat/mem-002-roster-mutations` branch adds manual creation and status-change forms; the CSV upload/review UI, general member-edit UI, and legacy D1 import remain separate work.
 
 ## 6. Administrative roster access
 
