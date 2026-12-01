@@ -84,7 +84,7 @@ describe("managed member roster queries", () => {
 
     expect(first.total).toBe(11);
     expect(first.rows).toHaveLength(10);
-    expect(first.pageCount).toBe(1);
+    expect(first.pageCount).toBe(2);
     expect(second.page).toBe(2);
     expect(second.rows).toHaveLength(1);
     expect(first.rows.every((row) => row.membership_status === "active")).toBe(true);
