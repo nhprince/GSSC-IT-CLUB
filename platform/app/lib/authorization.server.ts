@@ -247,6 +247,15 @@ export async function assignPermission(
     throw new Error("A reason is required for every permission assignment.");
   }
 
+  // These are executive approval gates, not ordinary delegated capabilities.
+  // The president/vice-president role grants them directly; editors and poll
+  // drafters must never receive these through an individual permission grant.
+  if (permissionKey === "cms.publish" || permissionKey === "polls.approve") {
+    throw new AuthorizationError(
+      `The permission "${permissionKey}" is reserved for the Platform Owner and executive assignments.`,
+    );
+  }
+
   const platformPermission = permissionKey.startsWith("platform.");
   await requireDelegationAuthority(db, actorUserId, platformPermission);
 
