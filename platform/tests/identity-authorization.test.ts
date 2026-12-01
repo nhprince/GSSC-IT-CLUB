@@ -130,6 +130,38 @@ describe("club authorization", () => {
     expect(assignmentId).toBeTruthy();
   });
 
+  it("reserves public publishing and poll approval for executive assignments", async () => {
+    await expect(
+      assignPermission(getDb(), "test-owner", "test-member", "cms.publish", {
+        reason: "Editors must not publish public CMS content",
+      }),
+    ).rejects.toThrow(/reserved for/);
+
+    await expect(
+      assignPermission(getDb(), "test-owner", "test-member", "polls.approve", {
+        reason: "Poll approval remains with the executives",
+      }),
+    ).rejects.toThrow(/reserved for/);
+
+    expect(await hasPermission(getDb(), "test-member", "cms.publish")).toBe(false);
+    expect(await hasPermission(getDb(), "test-member", "polls.approve")).toBe(false);
+  });
+
+  it("prevents ordinary database operations from replacing or deleting the Platform Owner", async () => {
+    await expect(
+      getDb()
+        .prepare("UPDATE platform_owners SET user_id = 'test-member' WHERE singleton = 1")
+        .run(),
+    ).rejects.toThrow(/break-glass/);
+
+    await expect(
+      getDb().prepare("DELETE FROM platform_owners WHERE singleton = 1").run(),
+    ).rejects.toThrow(/break-glass/);
+
+    expect(await isPlatformOwner(getDb(), "test-owner")).toBe(true);
+    expect(await isPlatformOwner(getDb(), "test-member")).toBe(false);
+  });
+
   it("enforces scope boundaries and permission expiry", async () => {
     await getDb()
       .prepare(
