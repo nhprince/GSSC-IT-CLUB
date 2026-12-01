@@ -10,6 +10,7 @@ import { AuthorizationError } from "../lib/authorization.server";
 import {
   listManagedMembers,
   ManagedRosterInputError,
+  type ManagedMemberListResult,
 } from "../lib/member-queries.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
 
@@ -24,7 +25,7 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { userId } = await requireVerifiedUser(env, request);
   const url = new URL(request.url);
 
-  let result;
+  let result: ManagedMemberListResult;
   try {
     result = await listManagedMembers(env.DB, userId, {
       search: url.searchParams.get("q") ?? "",
