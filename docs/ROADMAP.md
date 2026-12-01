@@ -82,7 +82,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 - [x] Complete the latest CI run after the preview Wrangler binding type correction (typecheck, 11 Worker-runtime tests, and production build passed).
 - [x] Deploy the preview Worker and install a unique preview `BETTER_AUTH_SECRET` (feature-branch deployment verified; remote auth-route smoke test remains).
-- [ ] Complete review, CI, and preview validation of the SEC-002 operator-only Platform Owner bootstrap branch; it is preview-pinned and has no HTTP bootstrap route.
+- [x] Merge and validate the preview-only SEC-002 operator bootstrap foundation (PR #9); migration `0005` is applied to preview, but no account or owner was created.
 - [ ] Configure Resend preview secrets and verify email verification and one-hour password-reset delivery; password-reset code revokes sessions.
 - [ ] Design, implement, and rehearse a separately audited break-glass owner transfer/recovery process.
 - [ ] Provision verified President and Vice President accounts through a reviewed process and seed executive assignments from approved office-holder records.
@@ -93,13 +93,13 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [ ] Review the authority model against the constitution and advisor-approved governance requirements before production activation.
 - [ ] Provision a separate dedicated production platform D1 database before production cutover; never use `gssc_it_club_db` for the new platform.
 
-**Security boundary:** No real Platform Owner, President, Vice President, officer, or member account is bootstrapped. The Phase 3 preview roster tables contain zero rows. The SEC-002 branch includes synthetic test users only in local test D1 and does not create real preview identities. Authentication requires the preview D1 binding and a unique environment secret. The production registration application remains separate.
+**Security boundary:** No real Platform Owner, President, Vice President, officer, or member account is bootstrapped. Preview migration `0005` is applied, but the owner-challenge table is empty and there are zero preview users, sessions, owners, or challenges. Resend is not configured; verification/recovery emails cannot deliver yet. Authentication requires the preview D1 binding and a unique environment secret. The production registration application remains separate.
 
 **Exit criteria:** Individual accounts, verification and recovery work; approved owner/executive assignments are correctly seeded; delegated permissions are consistently enforced on the server; audit history is attributable and immutable; privilege-escalation tests pass.
   
 ## Phase 3 — Canonical member roster, directory, and member work hub
 
-**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members. The canonical roster schema/service foundation (MEM-001 first slice) is merged in PR #8 and migration `0004` is applied to preview; roster tables are empty. Initial population, reviewed CSV import, directory routes, member accounts, and work hub remain future work.
+**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members. The canonical roster schema/service foundation (MEM-001 first slice) is merged in PR #8 and migration `0004` is applied to preview; roster tables remain empty. MEM-002 reviewed CSV dry-run/commit services are under review in `feat/mem-002-reviewed-csv-import`; no upload route, roster admin UI, or real member import is included yet.
 
 ### Canonical roster
 - [x] Add the canonical `club_members` table for admitted/recognized active members (Phase 3 branch migration `0004`).
@@ -109,7 +109,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [x] Add permission-guarded create/status-change services with atomic member, status-history, and audit writes.
 - [x] Keep legacy registration tables and D1 completely untouched. (PR #8 merged; preview migration applied with no imported records.)
 - [ ] Populate the initial roster only from an officer-reviewed current member list using manual entry or validated CSV import.
-- [ ] Build reviewed CSV dry-run/commit workflow and row-level validation.
+- [ ] Merge and preview-validate the reviewed CSV dry-run/commit service (25-row bounded batches, 24-hour expiry, checksum-bound review, row-level validation); admin upload routes/UI remain separate work.
 - [ ] Never bulk-import every legacy registration row as an active member.
 - [x] Add membership states: active, suspended, resigned, expired, and alumni.
 
