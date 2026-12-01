@@ -10,5 +10,6 @@ export default [
   route("api/auth/*", "routes/api.auth.ts"),
   route("admin/members", "routes/admin.members.tsx"),
   route("admin/members/new", "routes/admin.members.new.tsx"),
+  route("admin/members/import", "routes/admin.members.import.tsx"),
   route("admin/members/:memberId", "routes/admin.member-detail.tsx"),
 ] satisfies RouteConfig;
