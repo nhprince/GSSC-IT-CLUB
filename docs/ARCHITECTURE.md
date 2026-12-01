@@ -155,7 +155,7 @@ User identities, verified email addresses, login methods, sessions, invitations,
 Role definitions, named permissions, role-permission mappings, user assignments, scopes, terms, delegation, and policy evaluation.
 
 ### Membership
-Applications, admission decisions, canonical member records, membership status, member numbers, documents, invitations, and Digital ID.
+Applications, admission decisions, canonical member records, membership status, member numbers, documents, invitations, and Digital ID. Reviewed CSV imports are checksum-bound, memory-parsed, bounded to 25 rows, and commit as a single batch containing member rows, initial status history, and audit events. The import database record stores only the selected header mapping and aggregate reconciliation metadata; raw CSV data is not persisted.
 
 ### Attendance
 Sessions, roster snapshots, marks, finalization, corrections, reports, and exports.

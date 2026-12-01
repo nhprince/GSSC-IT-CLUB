@@ -46,7 +46,7 @@ The D1 binding exists only in `env.preview.d1_databases`. The local emulator bin
 
 The old Cloudflare Pages project `ahama-academi` and its database `ahama-db-anti` were deleted at the user's explicit request. The application repository `nhprince/ahama-academi-anti` was left untouched. The connected account has 10 of 10 D1 database slots occupied after creating the replacement preview database.
 
-Migrations `0001`–`0004` are registered in the remote preview database. Phase 3 migration `0004_canonical_member_roster.sql` was applied from the reviewed feature branch. The canonical roster, import-batch, status-history, and directory-profile tables exist and currently contain zero rows. No legacy registrations or real member records have been imported. Phase 4 migration `0005_platform_owner_bootstrap.sql` is pending review and has not been applied remotely.
+Migrations `0001`–`0005` are registered in the remote preview database. Phase 3 migration `0004_canonical_member_roster.sql` and SEC-002 migration `0005_platform_owner_bootstrap.sql` have been applied from reviewed feature branches. The canonical roster, import-batch, status-history, and directory-profile tables exist and are empty. The owner-challenge table exists and is empty; there are zero users, sessions, owners, and challenges in preview. No legacy registrations or real member records have been imported. The reviewed CSV-import migration `0006` is under development and has not been applied remotely.
 
 ## Preview deployment
 
@@ -97,9 +97,13 @@ The merged Phase 3 model keeps `club_members` separate from applicant submission
 
 ## Platform Owner bootstrap (preview only)
 
-SEC-002 is being implemented on a dedicated feature branch. The operator CLI is not an HTTP route and refuses to run unless the exact preview account, D1 UUID, auth origin, and `APP_ENV=preview` match. It requires a verified email account with a Better Auth password credential, a short-lived one-time challenge, and an empty owner table before atomic owner+audit creation.
+SEC-002 is merged in PR #9. Its operator CLI is not an HTTP route and refuses to run unless the exact preview account, D1 UUID, auth origin, and `APP_ENV=preview` match. It requires a verified email account with a Better Auth password credential, a short-lived one-time challenge, and an empty owner table before atomic owner+audit creation.
 
 See [the Platform Owner bootstrap and recovery runbook](../docs/PLATFORM-OWNER-RECOVERY.md). Do not run the command against production. No real owner has been created. A tested break-glass owner transfer, production mail/recovery drills, and abuse controls remain production blockers.
+
+## Reviewed CSV import
+
+MEM-002 is adding a permission-guarded import service. The dry-run holds the uploaded bytes only in Worker memory, parses and validates the file, and stores only a checksum, numeric column indexes, a generic source label, expiry, counts, and error-code summary. A commit requires the exact reviewed checksum, explicit confirmation and reason, a fresh duplicate/reconciliation check, and a single bounded D1 batch for the batch state, member rows, status history, and audits. Any rejected row blocks the entire import. The current service limit is 25 rows per batch and previews expire after 24 hours. No CSV upload route or roster admin UI is included in this slice.
 
 ## Routes
 
