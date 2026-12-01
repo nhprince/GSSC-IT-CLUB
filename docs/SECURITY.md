@@ -7,7 +7,6 @@
 
 - The root Pages website and legacy registration application remain separate production services.
 - Local development uses Wrangler's local D1 emulator and synthetic fixtures only.
-- Local development uses the Wrangler local D1 emulator.
 - Remote preview uses the dedicated `gssc-it-club-platform-preview` database only.
 - Production must use a separate dedicated platform D1 database and secrets.
 - Never bind the preview Worker to `gssc_it_club_db` or any unrelated application's database.
