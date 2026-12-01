@@ -734,16 +734,29 @@ The current code lives under `platform/`; the root static Pages website remains 
 
 - Local development and Worker-runtime tests use Wrangler's local D1 emulator and synthetic data only.
 - The named Wrangler `preview` environment binds to the dedicated APAC D1 database `gssc-it-club-platform-preview` (`43ba4769-0770-42de-8e56-21f4ce24cdbb`).
-- The three current platform migrations have been applied to that preview database: metadata, Better Auth identity/session schema, club RBAC, Platform Owner protections, and append-only audit history.
+- Remote preview has migrations `0001`–`0003` applied and registered: metadata, Better Auth identity/session schema, club RBAC, Platform Owner protections, and append-only audit history.
+- Phase 3 branch migration `0004_canonical_member_roster.sql` is being tested locally and is not yet applied remotely.
 - Preview must never bind to `gssc_it_club_db` or another unrelated application's database.
 - A separate dedicated production platform D1 database is required before production cutover.
 - At the user's explicit request, the Cloudflare Pages project `ahama-academi` and D1 database `ahama-db-anti` were deleted. The separate GitHub repository `nhprince/ahama-academi-anti` was preserved.
 - The connected Cloudflare account is at 10 of 10 D1 slots after creating the replacement preview database.
-- The preview Worker has not yet been deployed. Its configured auth origin is `https://gssc-it-club-platform-preview.nurulhudaprince18.workers.dev`; install a unique `BETTER_AUTH_SECRET` as a Cloudflare Worker secret before auth routes can work.
+- The preview Worker was deployed successfully from `feat/phase-2-identity-rbac-audit` on December 1, 2026. Its configured auth origin is `https://gssc-it-club-platform-preview.nurulhudaprince18.workers.dev`, and a unique `BETTER_AUTH_SECRET` Worker secret is installed.
 - Store secrets only in ignored local `.dev.vars` or the appropriate Cloudflare secret store. Never commit populated local secret files or reuse production secrets in previews.
 
 ### Current Phase 2 boundary
 
-The Phase 2 branch contains initial Better Auth wiring, disabled public sign-up, the D1 core schema, club RBAC schema, scoped server-side permission services, Platform Owner/audit database guards, and passing synthetic tests from the last successful Phase 2 CI run. The latest preview-binding CI run is validating the Wrangler-generated preview environment types after a type declaration correction.
+Phase 2 was merged to `main` in PR #3. It contains initial Better Auth wiring, disabled public sign-up, the D1 core schema, club RBAC schema, scoped server-side permission services, Platform Owner/audit database guards, and passing synthetic tests. The feature-branch preview deployment passed migrations, Worker deploy, auth-secret installation, and `/healthz` smoke test.
 
 No real owner, executive, officer, or member account has been bootstrapped. Email verification/recovery delivery, invitation creation, executive account seeding, and universal authorization guards on future feature routes remain implementation and activation prerequisites.
+
+
+## 26. Canonical member roster data boundary (Phase 3)
+
+The Phase 3 feature branch adds an additive D1 migration with four data boundaries:
+
+- `club_members`: canonical member identity and membership state only; it is not the application-submission table and does not hold private contact or identity-document fields.
+- `member_status_events`: append-only previous/new status history with reason, actor, source, and timestamp. Ordinary UPDATE/DELETE operations are blocked.
+- `member_import_batches`: source/checksum/row-count/reconciliation metadata only; raw CSV rows and private student details are not stored in the batch summary.
+- `member_directory_profiles`: a separate projection of fields approved for member-visible directory use. Listing and optional-field visibility default to off.
+
+The application service requires `members.manage` for member creation and state changes. Member row, initial/status event, and audit write are grouped in D1 batches. CSV-created members must reference a committed CSV batch. No member rows are imported from the legacy registration database by this migration.
