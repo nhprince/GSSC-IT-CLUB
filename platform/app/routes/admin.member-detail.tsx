@@ -48,9 +48,11 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     throw error;
   }
 
-  return Response.json(member, {
-    headers: { "Cache-Control": "private, no-store" },
-  });
+  return member;
+}
+
+export function headers() {
+  return { "Cache-Control": "private, no-store" };
 }
 
 export function meta({}: Route.MetaArgs) {
