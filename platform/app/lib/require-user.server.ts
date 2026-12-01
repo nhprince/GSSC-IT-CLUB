@@ -1,37 +1,28 @@
 import { createAuth } from "./auth.server";
 
-export class AuthenticationRequiredError extends Error {
-  readonly status = 401;
-
-  constructor() {
-    super("Sign in with a verified GSSC IT Club account to continue.");
-    this.name = "AuthenticationRequiredError";
-  }
-}
-
-export class AuthenticationUnavailableError extends Error {
-  readonly status = 503;
-
-  constructor() {
-    super("Authentication is not configured in this environment.");
-    this.name = "AuthenticationUnavailableError";
-  }
-}
-
+/** Authentication is checked from the current request's Better Auth session. */
 export async function requireVerifiedUser(
   env: CloudflareEnvironment,
   request: Request,
 ) {
   const auth = createAuth(env);
   if (!auth || !env.DB) {
-    throw new AuthenticationUnavailableError();
+    throw new Response("Authentication is not configured in this environment.", {
+      status: 503,
+      statusText: "Authentication unavailable",
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   const result = await auth.api.getSession({ headers: request.headers });
   const userId = result?.user?.id;
 
   if (!userId) {
-    throw new AuthenticationRequiredError();
+    throw new Response("Sign in with a verified GSSC IT Club account to continue.", {
+      status: 401,
+      statusText: "Authentication required",
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   const identity = await env.DB.prepare(
@@ -44,7 +35,11 @@ export async function requireVerifiedUser(
     .first<{ emailVerified: number }>();
 
   if (!identity || identity.emailVerified !== 1) {
-    throw new AuthenticationRequiredError();
+    throw new Response("A verified account is required to access the member roster.", {
+      status: 403,
+      statusText: "Verified account required",
+      headers: { "Cache-Control": "no-store" },
+    });
   }
 
   return { userId };
