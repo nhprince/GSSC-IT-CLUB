@@ -55,7 +55,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 **Infrastructure retirement:** At the user's explicit request, the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti` were deleted and verified absent. The separate GitHub repository `nhprince/ahama-academi-anti` was preserved. The replacement preview D1 database was created and initialized. The account is back at its 10-database limit (10 of 10 slots occupied). The live GSSC registration database `gssc_it_club_db` remains untouched and is never used by preview.
 
-**Current validation:** PR #2 was merged. Phase 1 CI previously passed dependency installation, type generation, strict TypeScript checks, the health test, and production build. Phase 2's newest preview-binding typecheck exposed and is correcting a type declaration mismatch; rerun CI is pending. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
+**Current validation:** PR #2 was merged. The latest Phase 2 GitHub Actions run passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
 
 **Exit criteria:** The app builds and passes automated tests; the preview Worker is deployed and health-checked; preview database resources are isolated; no production database/domain dependency exists.
   
@@ -80,7 +80,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 ### Still required before this phase is production-ready
 
-- [ ] Complete the latest CI run after the preview Wrangler binding type correction.
+- [x] Complete the latest CI run after the preview Wrangler binding type correction (typecheck, 11 Worker-runtime tests, and production build passed).
 - [ ] Deploy the preview Worker and install a unique preview `BETTER_AUTH_SECRET`.
 - [ ] Add a secure one-time bootstrap procedure for the initial Platform Owner; do not hardcode a real email, user ID, or secret.
 - [ ] Provision verified President and Vice President accounts through a reviewed process and seed executive assignments from approved office-holder records.
