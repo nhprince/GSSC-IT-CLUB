@@ -55,7 +55,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 **Infrastructure retirement:** At the user's explicit request, the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti` were deleted and verified absent. The separate GitHub repository `nhprince/ahama-academi-anti` was preserved. The replacement preview D1 database was created and initialized. The account is back at its 10-database limit (10 of 10 slots occupied). The live GSSC registration database `gssc_it_club_db` remains untouched and is never used by preview.
 
-**Current validation:** PR #2 was merged. Phase 2 CI passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The dedicated preview Worker was then deployed successfully from `feat/phase-2-identity-rbac-audit` (GitHub Actions run `46574868452`); remote D1 migrations `0001`–`0003` are registered, the `/healthz` smoke test passed, and the Worker has the preview D1 and `BETTER_AUTH_SECRET` bindings. An earlier accidental dispatch from `main` deployed the older foundation build, but the subsequent feature-branch deployment replaced it. The preview workflow now rejects dispatches from `main`. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
+**Current validation:** PR #2 and PR #3 are merged. Phase 2 CI passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The dedicated preview Worker was then deployed successfully from `feat/phase-2-identity-rbac-audit` (GitHub Actions run `46574868452`); remote D1 migrations `0001`–`0003` are registered, the `/healthz` smoke test passed, and the Worker has the preview D1 and `BETTER_AUTH_SECRET` bindings. An earlier accidental dispatch from `main` deployed the older foundation build, but the subsequent feature-branch deployment replaced it. The preview workflow now rejects dispatches from `main`. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
 
 **Exit criteria:** The app builds and passes automated tests; the preview Worker is deployed and health-checked; preview database resources are isolated; no production database/domain dependency exists.
   
@@ -63,7 +63,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 **Outcome:** A dependable account and authority foundation used by every later module.
 
-### Implemented in the current Phase 2 branch
+### Merged Phase 2 foundation (PR #3)
 
 - [x] Add Better Auth as a pinned dependency and configure the native D1 adapter inside each Worker request.
 - [x] Add the Better Auth core D1 schema as an additive migration (`user`, `session`, `account`, and `verification`).
@@ -97,15 +97,19 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
   
 ## Phase 3 — Canonical member roster, directory, and member work hub
 
-**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members.
+**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members. Phase 3 is underway on `feat/phase-3-member-roster`; MEM-001 has its first schema/service implementation and remains subject to CI and review.
 
 ### Canonical roster
-- Create a new \`club_members\` table for admitted/recognized active members.
-- Keep the legacy registration table untouched at this stage.
-- Populate the initial roster only from an officer-reviewed current member list using manual entry or validated CSV import.
-- Record roster source, importing officer, import timestamp, and reconciliation result.
-- Never bulk-import every legacy registration row as an active member.
-- Add membership states such as active, suspended, resigned, expired, and alumni.
+- [x] Add the canonical `club_members` table for admitted/recognized active members (Phase 3 branch migration `0004`).
+- [x] Add status history with previous/new state, reason, actor, timestamp, and append-only database guards.
+- [x] Add import-batch provenance and reconciliation metadata without storing raw CSV rows in the batch record.
+- [x] Add a separate, opt-in directory profile table containing only directory-safe fields; optional fields default to hidden.
+- [x] Add permission-guarded create/status-change services with atomic member, status-history, and audit writes.
+- [x] Keep legacy registration tables and D1 completely untouched.
+- [ ] Populate the initial roster only from an officer-reviewed current member list using manual entry or validated CSV import.
+- [ ] Build reviewed CSV dry-run/commit workflow and row-level validation.
+- [ ] Never bulk-import every legacy registration row as an active member.
+- [x] Add membership states: active, suspended, resigned, expired, and alumni.
 
 ### Member accounts and directory
 - Invite verified current members to activate individual accounts.
