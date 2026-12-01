@@ -7,7 +7,10 @@ import type { Route } from "./+types/admin.member-detail";
 
 import { cloudflareContext } from "../cloudflare";
 import { AuthorizationError } from "../lib/authorization.server";
-import { getManagedMemberDetail } from "../lib/member-queries.server";
+import {
+  getManagedMemberDetail,
+  type ManagedMemberDetail,
+} from "../lib/member-queries.server";
 import { MemberNotFoundError } from "../lib/members.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
 
@@ -24,7 +27,7 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     });
   }
 
-  let member;
+  let member: ManagedMemberDetail;
   try {
     member = await getManagedMemberDetail(env.DB, userId, memberId);
   } catch (error) {
