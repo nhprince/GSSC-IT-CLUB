@@ -160,7 +160,14 @@ describe("canonical member roster", () => {
 
     try {
       await expect(
-        createClubMember(getDb(), adminId, createInput({ memberNumber: number })),
+        createClubMember(
+          getDb(),
+          adminId,
+          createInput({
+            memberNumber: number,
+            reason: `Atomic rollback check ${number}`,
+          }),
+        ),
       ).rejects.toThrow(/synthetic audit insert failure/i);
     } finally {
       await getDb().prepare("DROP TRIGGER IF EXISTS roster_test_reject_create_audit").run();
@@ -173,11 +180,8 @@ describe("canonical member roster", () => {
     expect(member).toBeNull();
 
     const history = await getDb()
-      .prepare(
-        `SELECT id FROM member_status_events
-         WHERE member_id IN (SELECT id FROM club_members WHERE member_number = ?)`,
-      )
-      .bind(number)
+      .prepare("SELECT id FROM member_status_events WHERE reason = ?")
+      .bind(`Atomic rollback check ${number}`)
       .all();
     expect(history.results).toHaveLength(0);
   });
