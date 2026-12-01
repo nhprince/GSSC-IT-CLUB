@@ -1,15 +1,15 @@
-# GSSC IT Club Platform — Foundation workspace
+# GSSC IT Club Platform — Unified application
 
 This directory contains the React Router v8 + TypeScript + Cloudflare Workers application.
 
-It is intentionally isolated from the root static website. The existing root Pages project and the separate registration application remain the production services until a reviewed migration and cutover.
+The app remains isolated from the root static Pages website. The separate registration application and its production D1 database are not migrated or modified.
 
 ## Requirements
 
 - Node.js 22.22.3 or newer
 - npm 10 or newer
 
-## Local setup
+## Local development
 
 ```bash
 cd platform
@@ -17,9 +17,9 @@ npm install
 cp .dev.vars.example .dev.vars
 ```
 
-Replace `BETTER_AUTH_SECRET` in `.dev.vars` with a fresh random secret (at least 32 characters). Keep the populated file private; it is ignored by Git.
+Replace `BETTER_AUTH_SECRET` in `.dev.vars` with a fresh random secret of at least 32 characters. Keep the populated file private; it is ignored by Git.
 
-Then initialize the disposable local D1 emulator and start the app:
+Initialize the disposable local D1 emulator and start the app:
 
 ```bash
 npm run db:migrate:local
@@ -27,27 +27,57 @@ npm run db:seed:local
 npm run dev
 ```
 
-The local D1 database is development-only. Its all-zero UUID is a placeholder, not a real Cloudflare database. The scripts always use Wrangler's `--local` mode.
+The local database uses an all-zero UUID placeholder and always runs with Wrangler's `--local` flag. It is separate from all remote D1 databases.
 
-## Identity and authorization foundation
+## Remote preview infrastructure
+
+A dedicated preview database has now been provisioned:
+
+| Resource | Value |
+|---|---|
+| Cloudflare database | `gssc-it-club-platform-preview` |
+| Database UUID | `43ba4769-0770-42de-8e56-21f4ce24cdbb` |
+| Primary region | APAC |
+| Wrangler environment | `preview` |
+| Worker name | `gssc-it-club-platform-preview` |
+| Auth origin | `https://gssc-it-club-platform-preview.nurulhudaprince18.workers.dev` |
+
+The D1 binding exists only in `env.preview.d1_databases`. The local emulator binding remains in the top-level Wrangler configuration. The preview database is not the club's production database.
+
+The old Cloudflare Pages project `ahama-academi` and its database `ahama-db-anti` were deleted at the user's explicit request. The application repository `nhprince/ahama-academi-anti` was left untouched. The connected account now has nine D1 databases.
+
+The three current migration files have been applied successfully to the new preview database through Cloudflare's D1 API. The schema contains Better Auth identity/session tables, club roles and permission definitions, scoped assignments, Platform Owner protection, and append-only audit history. It contains no real member or officer accounts.
+
+## Preview deployment
+
+The manually dispatched **Platform Preview Deploy** workflow performs:
+
+1. dependency installation, type generation, strict TypeScript checks and Worker tests;
+2. production build for the named preview environment;
+3. remote migration application to `gssc-it-club-platform-preview`;
+4. deployment of `gssc-it-club-platform-preview` to its workers.dev URL.
+
+Configure GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` before running it. The Cloudflare API token should have only the needed Workers and D1 permissions.
+
+The preview auth origin is configured in Wrangler. A unique `BETTER_AUTH_SECRET` still needs to be installed as a Cloudflare Worker secret for the preview Worker before authentication endpoints become available. Do not reuse a production secret. No custom production domain is attached.
+
+## Identity and authorization
 
 - Better Auth uses its native D1 adapter and is created inside each Worker request.
 - Email/password sign-in is enabled; public self-registration is disabled.
-- Member account activation will use the club's separately approved, single-use invitation workflow. That workflow is not implemented yet.
+- Account activation will use the approved single-use invitation flow after admission.
 - Club permissions live separately from Better Auth identity records.
-- Platform Owner authority is a separate root assignment and is not a normal role.
+- Platform Owner authority is a separate singleton root assignment, not a normal role.
 - President and Vice President roles receive club-operational permissions. They cannot grant or replace Platform Owner authority.
 - Roles and individual permissions can be scoped to a committee, project, event or module, and can expire or be revoked.
 - Sensitive actions are recorded in append-only audit history.
-- No actual owner, officer or member account is bootstrapped by this PR.
-
-See `migrations/0002_better_auth_core.sql` and `migrations/0003_club_authorization_audit.sql` for the local schema. Do not run the legacy root `schema.sql` or point development at a production database.
+- No real owner, officer or member account has been bootstrapped.
 
 ## Routes
 
-- `/` — isolated foundation landing page
+- `/` — isolated platform landing page
 - `/healthz` — machine-readable health endpoint
-- `/api/auth/*` — Better Auth API; returns 503 where database bindings or auth secrets are not configured
+- `/api/auth/*` — Better Auth resource route
 
 ## Quality checks
 
@@ -57,18 +87,11 @@ npm test
 npm run build
 ```
 
-## Preview Worker and D1 capacity
+## Data safety rules
 
-The connected Cloudflare Free account currently has its maximum 10 D1 databases. No unused database slot was available. The database previously suggested for deletion, `ahama-db-anti`, belongs to the production `ahama-academi` Pages application and contains real application rows, so it was deliberately preserved.
-
-The preview Worker remains isolated and has **no D1 binding**. Its landing page and health endpoint work, but authentication and other database-backed features return unavailable until a dedicated non-production D1 database is provisioned. Never bind the preview Worker to `gssc_it_club_db` or another application's database.
-
-The preview Worker is named `gssc-it-club-platform-preview` and uses its workers.dev URL. It does not attach the club's production domain. A manual **Platform Preview Deploy** workflow is available after the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are configured.
-
-## Data rules
-
-- No live student/member data belongs in local fixtures or tests.
+- No live student/member data in local fixtures or tests.
 - Never reuse the legacy registration database during development.
 - Schema changes must be additive migrations.
-- Audit history is append-only; cleanup must not purge it.
-- Do not delete or repurpose another project's data to free a D1 slot.
+- Audit history is append-only and is never included in automated cleanup.
+- A separate production platform database will be required before production cutover.
+- Do not delete or repurpose another application's resources without explicit retirement approval.
