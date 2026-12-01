@@ -46,7 +46,7 @@ The D1 binding exists only in `env.preview.d1_databases`. The local emulator bin
 
 The old Cloudflare Pages project `ahama-academi` and its database `ahama-db-anti` were deleted at the user's explicit request. The application repository `nhprince/ahama-academi-anti` was left untouched. The connected account has 10 of 10 D1 database slots occupied after creating the replacement preview database.
 
-The three current migration files have been applied successfully to the new preview database through Cloudflare's D1 API. The schema contains Better Auth identity/session tables, club roles and permission definitions, scoped assignments, Platform Owner protection, and append-only audit history. It contains no real member or officer accounts.
+Migrations `0001`–`0003` have been applied successfully to the remote preview database and are registered in Wrangler's `d1_migrations` table. The Phase 3 branch adds migration `0004_canonical_member_roster.sql`; it is local/test-only until CI passes, code review is complete, and the feature branch is explicitly deployed to preview. The schema contains Better Auth identity/session tables, club roles and permission definitions, scoped assignments, Platform Owner protection, and append-only audit history. It contains no real member or officer accounts.
 
 ## Preview deployment
 
@@ -84,6 +84,10 @@ Save that value as the GitHub repository secret `BETTER_AUTH_SECRET`. The previe
 - Roles and individual permissions can be scoped to a committee, project, event or module, and can expire or be revoked.
 - Sensitive actions are recorded in append-only audit history.
 - No real owner, officer or member account has been bootstrapped.
+
+## Member data foundation
+
+The Phase 3 feature branch introduces the canonical `club_members` model separately from applicant submissions and Better Auth identities. It includes append-only membership status history, actor/reason audit events, committed-import-batch provenance, and an opt-in directory profile containing only approved directory-safe fields. No private contact, guardian, address, date-of-birth, blood-group, identity-document, or attendance-history fields are included. The new migration is not yet applied to remote preview or production.
 
 ## Routes
 
