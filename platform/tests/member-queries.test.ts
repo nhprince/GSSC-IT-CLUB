@@ -62,7 +62,7 @@ describe("managed member roster queries", () => {
 
   it("paginates deterministically and filters by membership status", async () => {
     const prefix = `Pagination ${crypto.randomUUID().slice(0, 8)}`;
-    for (let index = 0; index < 12; index += 1) {
+    for (let index = 0; index < 22; index += 1) {
       await createMember({
         displayName: `${prefix} Member ${String(index + 1).padStart(2, "0")}`,
         status: index % 2 === 0 ? "active" : "suspended",
@@ -82,10 +82,11 @@ describe("managed member roster queries", () => {
       pageSize: 10,
     });
 
-    expect(first.total).toBe(6);
-    expect(first.rows).toHaveLength(6);
+    expect(first.total).toBe(11);
+    expect(first.rows).toHaveLength(10);
     expect(first.pageCount).toBe(1);
-    expect(second.rows).toHaveLength(0);
+    expect(second.page).toBe(2);
+    expect(second.rows).toHaveLength(1);
     expect(first.rows.every((row) => row.membership_status === "active")).toBe(true);
     expect(first.rows.map((row) => row.display_name)).toEqual(
       [...first.rows.map((row) => row.display_name)].sort((a, b) =>
