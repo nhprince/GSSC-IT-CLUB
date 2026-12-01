@@ -1,8 +1,6 @@
 import { env } from "cloudflare:test";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import authSchema from "../migrations/0002_better_auth_core.sql?raw";
-import authorizationSchema from "../migrations/0003_club_authorization_audit.sql?raw";
 import { createAuth } from "../app/lib/auth.server";
 import {
   assignPermission,
@@ -31,8 +29,6 @@ async function insertUser(id: string, email: string) {
 }
 
 beforeAll(async () => {
-  await getDb().exec(authSchema);
-  await getDb().exec(authorizationSchema);
   await insertUser("test-owner", "owner@example.test");
   await insertUser("test-executive", "executive@example.test");
   await insertUser("test-member", "member@example.test");
