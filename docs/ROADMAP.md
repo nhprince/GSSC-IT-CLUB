@@ -47,7 +47,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [x] Add a manually gated preview Worker deployment workflow with migration and post-deploy health checks.
 - [x] Provision dedicated APAC preview D1 `gssc-it-club-platform-preview` (`43ba4769-0770-42de-8e56-21f4ce24cdbb`).
 - [x] Bind that database only in Wrangler's named `preview` environment; preserve local D1 as a separate emulator.
-- [x] Apply migrations `0001`–`0003` to the new preview database and verify Better Auth/RBAC/audit tables and protection triggers.
+- [x] Apply migrations `0001`–`0004` to the new preview database and verify Better Auth/RBAC/audit/member-roster tables and protection triggers.
 - [x] Deploy the preview Worker from the Phase 2 feature branch and verify its workers.dev `/healthz` endpoint.
 - [x] Install a unique preview `BETTER_AUTH_SECRET` and verify the Worker has the secret binding; [ ] complete a remote authentication-route smoke test (public signup must remain disabled).
 - [ ] Add browser/E2E coverage and complete the wider accessibility/design-system audit.
@@ -55,7 +55,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 **Infrastructure retirement:** At the user's explicit request, the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti` were deleted and verified absent. The separate GitHub repository `nhprince/ahama-academi-anti` was preserved. The replacement preview D1 database was created and initialized. The account is back at its 10-database limit (10 of 10 slots occupied). The live GSSC registration database `gssc_it_club_db` remains untouched and is never used by preview.
 
-**Current validation:** PR #2 and PR #3 are merged. Phase 2 CI passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The dedicated preview Worker was then deployed successfully from `feat/phase-2-identity-rbac-audit` (GitHub Actions run `46574868452`); remote D1 migrations `0001`–`0003` are registered, the `/healthz` smoke test passed, and the Worker has the preview D1 and `BETTER_AUTH_SECRET` bindings. An earlier accidental dispatch from `main` deployed the older foundation build, but the subsequent feature-branch deployment replaced it. The preview workflow now rejects dispatches from `main`. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
+**Current validation:** PR #2 and PR #3 are merged. Phase 2 CI passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The dedicated preview Worker was deployed from the Phase 2 branch and redeployed for Phase 3. Remote D1 migrations `0001`–`0004` are registered; the new roster tables exist and contain zero rows. The Worker has the dedicated preview D1 and `BETTER_AUTH_SECRET` bindings. An earlier accidental dispatch from `main` deployed the older foundation build, but the subsequent feature-branch deployment replaced it. The preview workflow now rejects dispatches from `main`. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
 
 **Exit criteria:** The app builds and passes automated tests; the preview Worker is deployed and health-checked; preview database resources are isolated; no production database/domain dependency exists.
   
@@ -82,22 +82,24 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 - [x] Complete the latest CI run after the preview Wrangler binding type correction (typecheck, 11 Worker-runtime tests, and production build passed).
 - [x] Deploy the preview Worker and install a unique preview `BETTER_AUTH_SECRET` (feature-branch deployment verified; remote auth-route smoke test remains).
-- [ ] Add a secure one-time bootstrap procedure for the initial Platform Owner; do not hardcode a real email, user ID, or secret.
+- [ ] Complete review, CI, and preview validation of the SEC-002 operator-only Platform Owner bootstrap branch; it is preview-pinned and has no HTTP bootstrap route.
+- [ ] Configure Resend preview secrets and verify email verification and one-hour password-reset delivery; password-reset code revokes sessions.
+- [ ] Design, implement, and rehearse a separately audited break-glass owner transfer/recovery process.
 - [ ] Provision verified President and Vice President accounts through a reviewed process and seed executive assignments from approved office-holder records.
-- [ ] Add email verification, password-reset delivery, session/device management, account revocation, and recovery workflows.
+- [ ] Add session/device management, account revocation, rate limits, and abuse protections.
 - [ ] Apply the permission guard consistently to every protected loader/action as feature modules are built.
 - [ ] Add permission-matrix, privilege-escalation, session-security, and cross-scope isolation tests.
 - [ ] Audit authentication events, sensitive reads/exports, membership decisions, attendance overrides, and publishing operations as those modules arrive.
 - [ ] Review the authority model against the constitution and advisor-approved governance requirements before production activation.
 - [ ] Provision a separate dedicated production platform D1 database before production cutover; never use `gssc_it_club_db` for the new platform.
 
-**Security boundary:** No real Platform Owner, President, Vice President, officer, or member account is bootstrapped by the current branch. Local and preview schemas contain only synthetic test identities or no user identities. The preview database currently has zero user accounts, sessions, owner records, and audit events. Authentication requires the preview D1 binding and a unique environment secret. The production registration application remains separate.
+**Security boundary:** No real Platform Owner, President, Vice President, officer, or member account is bootstrapped. The Phase 3 preview roster tables contain zero rows. The SEC-002 branch includes synthetic test users only in local test D1 and does not create real preview identities. Authentication requires the preview D1 binding and a unique environment secret. The production registration application remains separate.
 
 **Exit criteria:** Individual accounts, verification and recovery work; approved owner/executive assignments are correctly seeded; delegated permissions are consistently enforced on the server; audit history is attributable and immutable; privilege-escalation tests pass.
   
 ## Phase 3 — Canonical member roster, directory, and member work hub
 
-**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members. Phase 3 is underway on `feat/phase-3-member-roster`; MEM-001 has its first schema/service implementation and remains subject to CI and review.
+**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members. The canonical roster schema/service foundation (MEM-001 first slice) is merged in PR #8 and migration `0004` is applied to preview; roster tables are empty. Initial population, reviewed CSV import, directory routes, member accounts, and work hub remain future work.
 
 ### Canonical roster
 - [x] Add the canonical `club_members` table for admitted/recognized active members (Phase 3 branch migration `0004`).
@@ -105,7 +107,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [x] Add import-batch provenance and reconciliation metadata without storing raw CSV rows in the batch record.
 - [x] Add a separate, opt-in directory profile table containing only directory-safe fields; optional fields default to hidden.
 - [x] Add permission-guarded create/status-change services with atomic member, status-history, and audit writes.
-- [x] Keep legacy registration tables and D1 completely untouched.
+- [x] Keep legacy registration tables and D1 completely untouched. (PR #8 merged; preview migration applied with no imported records.)
 - [ ] Populate the initial roster only from an officer-reviewed current member list using manual entry or validated CSV import.
 - [ ] Build reviewed CSV dry-run/commit workflow and row-level validation.
 - [ ] Never bulk-import every legacy registration row as an active member.
