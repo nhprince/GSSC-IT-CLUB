@@ -99,7 +99,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
   
 ## Phase 3 — Canonical member roster, directory, and member work hub
 
-**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members. The canonical roster foundation (PR #8), preview-only owner bootstrap (PR #9), and reviewed CSV dry-run/commit services (PR #10) are merged. Preview migrations `0001`–`0006` are applied; roster and import tables remain empty. The current `feat/mem-002-roster-admin` branch adds read-only authenticated administrative roster list/search/detail pages; manual create/status forms and CSV upload/review UI remain outstanding.
+**Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members. The canonical roster foundation (PR #8), preview-only owner bootstrap (PR #9), and reviewed CSV dry-run/commit services (PR #10) are merged. Preview migrations `0001`–`0006` are applied; roster and import tables remain empty. PR #11 merged read-only authenticated administrative roster list/search/detail pages. The current `feat/mem-002-roster-mutations` branch adds manual creation and status-change forms; CSV upload/review UI and general profile editing remain outstanding.
 
 ### Canonical roster
 - [x] Add the canonical `club_members` table for admitted/recognized active members (Phase 3 branch migration `0004`).
@@ -109,7 +109,9 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [x] Add permission-guarded create/status-change services with atomic member, status-history, and audit writes.
 - [x] Keep legacy registration tables and D1 completely untouched. (PR #8 merged; preview migration applied with no imported records.)
 - [ ] Populate the initial roster only from an officer-reviewed current member list using manual entry or validated CSV import.
-- [ ] Complete the administrative roster interface: list/search/detail pages are in progress on `feat/mem-002-roster-admin`; manual creation, status-change forms, and CSV upload/review UI remain.
+- [x] Add authenticated administrative list/search/detail pages (PR #11).
+- [ ] Complete review/CI for manual member creation with explicit decision confirmation and reason-required status-change actions (`feat/mem-002-roster-mutations`).
+- [ ] Add the authenticated CSV upload/review UI and general member profile editing.
 - [x] Merge and preview-validate the reviewed CSV dry-run/commit service (PR #10; 25-row bounded batches, 24-hour expiry, checksum-bound review, row-level validation).
 - [ ] Never bulk-import every legacy registration row as an active member.
 - [x] Add membership states: active, suspended, resigned, expired, and alumni.
