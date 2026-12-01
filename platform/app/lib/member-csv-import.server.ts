@@ -90,14 +90,20 @@ async function sha256Hex(bytes: Uint8Array) {
   ).join("");
 }
 
-function decodeUtf8(bytes: Uint8Array) {
+function assertCsvBytes(bytes: Uint8Array) {
+  if (!(bytes instanceof Uint8Array)) {
+    throw new MemberCsvImportError("INVALID_FILE", "A CSV file is required.");
+  }
   if (bytes.byteLength > MAX_FILE_BYTES) {
     throw new MemberCsvImportError(
       "FILE_TOO_LARGE",
       `CSV files must be ${MAX_FILE_BYTES / 1024 / 1024} MB or smaller.`,
     );
   }
+}
 
+function decodeUtf8(bytes: Uint8Array) {
+  assertCsvBytes(bytes);
   let text: string;
   try {
     text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
@@ -478,10 +484,7 @@ export async function previewMemberCsvImport(
   const fileName = sanitizeSourceLabel(
     requiredText(input.fileName, "File name", 512),
   );
-  if (!(input.bytes instanceof Uint8Array)) {
-    throw new MemberCsvImportError("INVALID_FILE", "A CSV file is required.");
-  }
-
+  assertCsvBytes(input.bytes);
   const checksumSha256 = await sha256Hex(input.bytes);
   const analysis = await analyzeCsv(db, input.bytes, input.mapping);
   const now = new Date();
@@ -623,6 +626,7 @@ export async function commitMemberCsvImport(
     );
   }
 
+  assertCsvBytes(input.bytes);
   const checksumSha256 = await sha256Hex(input.bytes);
   if (
     checksumSha256 !== batch.source_checksum_sha256 ||
