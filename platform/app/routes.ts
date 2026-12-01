@@ -8,4 +8,6 @@ export default [
   index("routes/home.tsx"),
   route("healthz", "routes/health.ts"),
   route("api/auth/*", "routes/api.auth.ts"),
+  route("admin/members", "routes/admin.members.tsx"),
+  route("admin/members/:memberId", "routes/admin.member-detail.tsx"),
 ] satisfies RouteConfig;

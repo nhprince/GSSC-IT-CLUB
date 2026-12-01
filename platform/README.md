@@ -103,13 +103,15 @@ See [the Platform Owner bootstrap and recovery runbook](../docs/PLATFORM-OWNER-R
 
 ## Reviewed CSV import
 
-MEM-002 is adding a permission-guarded import service. The dry-run holds the uploaded bytes only in Worker memory, parses and validates the file, and stores only a checksum, numeric column indexes, a generic source label, expiry, counts, and error-code summary. A commit requires the exact reviewed checksum, explicit confirmation and reason, a fresh duplicate/reconciliation check, and a single bounded D1 batch for the batch state, member rows, status history, and audits. Any rejected row blocks the entire import. The current service limit is 25 rows per batch and previews expire after 24 hours. No CSV upload route or roster admin UI is included in this slice.
+MEM-002 CSV dry-run/commit services are merged in PR #10 and migration `0006` is applied to preview. The dry-run holds uploaded bytes only in Worker memory and stores only a checksum, numeric column indexes, a generic source label, expiry, counts, and error-code summary. Commit requires the exact reviewed checksum, explicit confirmation and reason, fresh duplicate/reconciliation checks, and one bounded D1 batch for batch state, member rows, status history, and audit events. Any rejected row blocks the entire import. The service limit is 25 rows per batch and previews expire after 24 hours. No upload route or CSV review UI is exposed yet.
 
 ## Routes
 
 - `/` — isolated platform landing page
 - `/healthz` — machine-readable health endpoint
 - `/api/auth/*` — Better Auth resource route
+- `/admin/members` — verified-session, `members.manage`-guarded administrative roster list/search
+- `/admin/members/:memberId` — audited administrative member detail and status history
 
 ## Quality checks
 

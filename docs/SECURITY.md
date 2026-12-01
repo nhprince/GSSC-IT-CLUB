@@ -62,9 +62,22 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - Commit requires explicit confirmation, a reason, the same file checksum, a fresh member-number duplicate check, and zero rejected rows.
 - Batch status change, member rows, initial status events, and audit events are committed in one bounded D1 batch. A failure rolls back the entire batch.
 - Committed import provenance is retained; there is no deletion of official member/import history through the import service.
-- The current MEM-002 feature branch adds the service and synthetic tests only; no upload route, roster admin UI, or legacy D1 import is included in this slice.
+- MEM-002 service logic is merged in PR #10; the current roster-admin branch adds read-only administrative list/detail pages.
+- The current admin pages require a verified Better Auth session and server-side `members.manage` permission; `members.directory.read` alone is insufficient.
+- Administrative roster queries return only approved canonical membership/provenance fields. They exclude contact, guardian, address, DOB, blood-group, identity-document, and attendance data.
+- List and detail reads generate audit events. Search text is deliberately not written to audit metadata.
+- Routes send `Cache-Control: private, no-store`; no protected roster data is intended for shared caches.
+- CSV upload/review UI and manual create/status-change forms remain separate work; no legacy D1 import is included.
 
-## 6. Authorization policy
+## 6. Administrative roster access
+
+- The administrative `/admin/members` and `/admin/members/:memberId` routes require a valid Better Auth session and a currently verified email identity.
+- The server independently enforces `members.manage` on every list/detail query; hiding links in the UI is not authorization.
+- `members.directory.read` is not enough to access the administrative roster, because roster records include members who have not opted into the directory.
+- Administrative list/search/detail responses are marked private and non-cacheable. Audit events record access metadata without storing the search term.
+- Detail views include only member record fields, provenance, and official status history. They do not expose private contact or identity fields.
+
+## 7. Authorization policy
 
 - Authentication identifies the user; server-side club RBAC determines what the user may do.
 - Route loaders/actions must call server-side permission guards. Client-only checks are not security controls.
@@ -76,7 +89,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - CMS publication and poll approval remain reserved for executive assignments; they cannot be handed to ordinary editors/drafters through individual permission grants.
 - Unauthorized requests must fail closed.
 
-## 7. Audit integrity
+## 8. Audit integrity
 
 - Sensitive grants/revocations and domain actions should emit actor, action, target, time, reason, and relevant metadata.
 - Audit rows are append-only; database triggers reject ordinary UPDATE and DELETE.
@@ -84,7 +97,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - Retention, export, access, and backup of audit history require a separate policy; do not include audit history in automated cleanup.
 - The initial schema and helper provide the append-only foundation. All relevant feature routes still need to call the audit service.
 
-## 8. Test and migration rules
+## 9. Test and migration rules
 
 - Use synthetic identities and synthetic data in tests.
 - Test public signup denial, owner immutability, executive privilege boundaries, expiry, revocation, scope isolation, and audit append-only behavior.
@@ -93,7 +106,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - Before production migration, create and verify a recoverable backup/export and rehearse migration against a sanitized copy.
 - Do not enable production auth, membership, or attendance until a dedicated production database, secrets, bootstrap procedure, and tested rollback/forward-fix plan exist.
 
-## 9. Production activation checklist
+## 10. Production activation checklist
 
 - [ ] Dedicated production platform D1 provisioned and backed up.
 - [x] Dedicated non-production D1 provisioned for preview/testing; migrations `0001`–`0004` applied and roster tables verified empty.
