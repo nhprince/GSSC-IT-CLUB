@@ -23,6 +23,113 @@ export interface MemberCsvColumnMapping {
   joinedAt?: string;
 }
 
+interface PersistedMemberCsvColumnMapping {
+  memberNumber: number;
+  displayName: number;
+  department?: number;
+  academicSession?: number;
+  joinedAt?: number;
+}
+
+type CsvColumnMappingForAnalysis = {
+  memberNumber: string | number;
+  displayName: string | number;
+  department?: string | number;
+  academicSession?: string | number;
+  joinedAt?: string | number;
+};
+
+export interface MemberCsvCandidate {
+  rowNumber: number;
+  memberNumber: string;
+  displayName: string;
+  department: string | null;
+  academicSession: string | null;
+  joinedAt: string | null;
+}
+
+export interface MemberCsvRowError {
+  rowNumber: number;
+  codes: string[];
+}
+
+export interface MemberCsvPreviewResult {
+  batchId: string;
+  checksumSha256: string;
+  expiresAt: string;
+  totalRows: number;
+  acceptedRows: number;
+  rejectedRows: number;
+  errorCounts: Record<string, number>;
+  rows: MemberCsvCandidate[];
+  rowErrors: MemberCsvRowError[];
+  ignoredHeaders: string[];
+}
+
+export class MemberCsvImportError extends Error {
+  readonly status: number;
+  readonly code: string;
+
+  constructor(code: string, message: string, status = 400) {
+    super(message);
+    this.name = "MemberCsvImportError";
+    this.code = code;
+    this.status = status;
+  }
+}
+
+function requiredText(value: string, label: string, maxLength: number) {
+  const normalized = value.trim();
+  if (!normalized || normalized.length > maxLength) {
+    throw new MemberCsvImportError(
+      "INVALID_INPUT",
+      `${label} must contain between 1 and ${maxLength} characters.`,
+    );
+  }
+  return normalized;
+}
+
+mport { requirePermission } from "./authorization.server";
+
+const MAX_FILE_BYTES = 1024 * 1024;
+const MAX_DATA_ROWS = 25;
+const MAX_COLUMNS = 32;
+const PREVIEW_TTL_MS = 24 * 60 * 60 * 1000;
+
+const IMPORT_FIELDS = [
+  "memberNumber",
+  "displayName",
+  "department",
+  "academicSession",
+  "joinedAt",
+] as const;
+
+type ImportField = (typeof IMPORT_FIELDS)[number];
+
+export interface MemberCsvColumnMapping {
+  memberNumber: string;
+  displayName: string;
+  department?: string;
+  academicSession?: string;
+  joinedAt?: string;
+}
+
+interface PersistedMemberCsvColumnMapping {
+  memberNumber: number;
+  displayName: number;
+  department?: number;
+  academicSession?: number;
+  joinedAt?: number;
+}
+
+type CsvColumnMappingForAnalysis = {
+  memberNumber: string | number;
+  displayName: string | number;
+  department?: string | number;
+  academicSession?: string | number;
+  joinedAt?: string | number;
+};
+
 export interface MemberCsvCandidate {
   rowNumber: number;
   memberNumber: string;
@@ -224,7 +331,7 @@ function isSensitiveHeader(value: string) {
 
 function validateMapping(
   headers: string[],
-  mapping: MemberCsvColumnMapping,
+  mapping: CsvColumnMappingForAnalysis,
 ) {
   const normalizedHeaders = headers.map(normalizeHeader);
   if (normalizedHeaders.some((header) => !header)) {
@@ -264,11 +371,17 @@ function validateMapping(
       continue;
     }
 
-    const headerIndex = normalizedHeaders.indexOf(normalizeHeader(selectedHeader));
-    if (headerIndex < 0) {
+    const headerIndex = typeof selectedHeader === "number"
+      ? selectedHeader
+      : normalizedHeaders.indexOf(normalizeHeader(selectedHeader));
+    if (
+      !Number.isInteger(headerIndex) ||
+      headerIndex < 0 ||
+      headerIndex >= headers.length
+    ) {
       throw new MemberCsvImportError(
         "MAPPED_HEADER_NOT_FOUND",
-        `The mapped CSV header for ${fieldName} was not found.`,
+        `The mapped CSV column for ${fieldName} was not found.`,
       );
     }
     if (used.has(headerIndex)) {
@@ -285,9 +398,8 @@ function validateMapping(
   return {
     selected,
     ignoredHeaders: headers.filter((_header, index) => !used.has(index)),
-    persistedMapping: Object.fromEntries(
-      [...selected.entries()].map(([field, index]) => [field, headers[index]]),
-    ) as Record<string, string>,
+    // Store numeric indexes only; uploaded header strings can contain arbitrary text.
+    persistedMapping: Object.fromEntries([...selected.entries()]) as Record<string, number>,
   };
 }
 
@@ -559,7 +671,7 @@ function isSensitiveHeader(value: string) {
 
 function validateMapping(
   headers: string[],
-  mapping: MemberCsvColumnMapping,
+  mapping: CsvColumnMappingForAnalysis,
 ) {
   const normalizedHeaders = headers.map(normalizeHeader);
   if (normalizedHeaders.some((header) => !header)) {
@@ -816,9 +928,12 @@ export async function previewMemberCsvImport(
 ): Promise<MemberCsvPreviewResult> {
   await requirePermission(db, actorUserId, "members.manage");
 
-  const fileName = sanitizeSourceLabel(
-    requiredText(input.fileName, "File name", 512),
-  );
+  const suppliedFileName = requiredText(input.fileName, "File name", 512);
+  if (!suppliedFileName.toLowerCase().endsWith(".csv")) {
+    throw new MemberCsvImportError("INVALID_FILE_TYPE", "Upload a .csv file.");
+  }
+  // Never persist an arbitrary user-supplied filename.
+  const sourceLabel = "Reviewed member roster CSV";
   assertCsvBytes(input.bytes);
   const checksumSha256 = await sha256Hex(input.bytes);
   const analysis = await analyzeCsv(db, input.bytes, input.mapping);
@@ -842,7 +957,7 @@ export async function previewMemberCsvImport(
        ) VALUES (?, 'csv', 'previewed', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     ).bind(
       batchId,
-      fileName,
+      sourceLabel,
       checksumSha256,
       analysis.totalRows,
       analysis.acceptedRows,
@@ -976,7 +1091,7 @@ export async function commitMemberCsvImport(
 
   let mapping: MemberCsvColumnMapping;
   try {
-    mapping = JSON.parse(batch.mapping_json) as MemberCsvColumnMapping;
+    mapping = JSON.parse(batch.mapping_json) as PersistedMemberCsvColumnMapping;
   } catch {
     throw new MemberCsvImportError(
       "INVALID_STORED_MAPPING",
