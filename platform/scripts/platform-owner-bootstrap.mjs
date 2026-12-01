@@ -97,6 +97,9 @@ async function withPreviewDatabase(task) {
 }
 
 async function prepareIdentity(env) {
+  const owner = await env.DB.prepare("SELECT 1 AS present FROM platform_owners LIMIT 1").first();
+  if (owner) throw new Error("A Platform Owner already exists. Bootstrap is permanently closed for this environment.");
+
   const email = (await promptLine("Initial Platform Owner email: ")).trim().toLowerCase();
   const name = (await promptLine("Account display name: ")).trim();
 
@@ -253,6 +256,11 @@ async function main() {
       "Commit requires a verified email, credential account, active challenge, and empty owner table.",
     ].join("\n") + "\n");
     return;
+  }
+
+  const selectedEnvironment = requiredFlag(flags, "--env");
+  if (selectedEnvironment !== "preview") {
+    throw new Error("This bootstrap release supports only --env preview.");
   }
 
   await withPreviewDatabase(async (env) => {
