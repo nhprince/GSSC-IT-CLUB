@@ -16,11 +16,13 @@ import {
 } from "../lib/member-queries.server";
 import {
   changeClubMemberStatus,
-  MEMBER_STATUSES,
   MemberConflictError,
   MemberNotFoundError,
-  type MemberStatus,
 } from "../lib/members.server";
+import {
+  MEMBER_STATUSES,
+  type MemberStatus,
+} from "../lib/members.shared";
 import { requireVerifiedUser } from "../lib/require-user.server";
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
