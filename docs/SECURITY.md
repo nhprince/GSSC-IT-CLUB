@@ -69,7 +69,9 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 - Routes send `Cache-Control: private, no-store`; no protected roster data is intended for shared caches.
 - CSV upload/review UI and manual create/status-change forms remain separate work; no legacy D1 import is included.
 
-## 6. Administrative roster access\n\n- The administrative `/admin/members` and `/admin/members/:memberId` routes require a valid Better Auth session and a currently verified email identity.
+## 6. Administrative roster access
+
+- The administrative `/admin/members` and `/admin/members/:memberId` routes require a valid Better Auth session and a currently verified email identity.
 - The server independently enforces `members.manage` on every list/detail query; hiding links in the UI is not authorization.
 - `members.directory.read` is not enough to access the administrative roster, because roster records include members who have not opted into the directory.
 - Administrative list/search/detail responses are marked private and non-cacheable. Audit events record access metadata without storing the search term.
