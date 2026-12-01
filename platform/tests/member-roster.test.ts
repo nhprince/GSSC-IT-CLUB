@@ -131,6 +131,57 @@ describe("canonical member roster", () => {
     });
   });
 
+  it("does not create members from an unverified application reference", async () => {
+    await expect(
+      createClubMember(
+        getDb(),
+        adminId,
+        createInput({
+          sourceType: "approved_application",
+          sourceReference: "synthetic-application-reference",
+        }),
+      ),
+    ).rejects.toThrow(/admission workflow verifies an approved decision/i);
+  });
+
+  it("rolls back the member and status event when the audit insert fails", async () => {
+    const number = memberNumber();
+
+    await getDb()
+      .prepare(
+        `CREATE TRIGGER roster_test_reject_create_audit
+         BEFORE INSERT ON audit_events
+         WHEN NEW.event_key = 'members.created'
+         BEGIN
+           SELECT RAISE(ABORT, 'synthetic audit insert failure');
+         END`,
+      )
+      .run();
+
+    try {
+      await expect(
+        createClubMember(getDb(), adminId, createInput({ memberNumber: number })),
+      ).rejects.toThrow(/synthetic audit insert failure/i);
+    } finally {
+      await getDb().prepare("DROP TRIGGER IF EXISTS roster_test_reject_create_audit").run();
+    }
+
+    const member = await getDb()
+      .prepare("SELECT id FROM club_members WHERE member_number = ?")
+      .bind(number)
+      .first<{ id: string }>();
+    expect(member).toBeNull();
+
+    const history = await getDb()
+      .prepare(
+        `SELECT id FROM member_status_events
+         WHERE member_id IN (SELECT id FROM club_members WHERE member_number = ?)`,
+      )
+      .bind(number)
+      .all();
+    expect(history.results).toHaveLength(0);
+  });
+
   it("normalizes member numbers and rejects case-insensitive duplicates", async () => {
     const number = memberNumber();
     await createClubMember(getDb(), adminId, createInput({ memberNumber: number }));
