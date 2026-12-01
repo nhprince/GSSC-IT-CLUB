@@ -32,6 +32,7 @@ Email verification, password-reset delivery, account invitation, rate limiting p
 - Use `BETTER_AUTH_URL` that matches the actual environment origin.
 - Store local development values in `platform/.dev.vars`; this populated file is ignored by Git.
 - Store remote secrets using Cloudflare's secret mechanism or an approved CI secret store.
+- The preview deployment workflow rejects `main` and must be dispatched from a reviewed feature branch.
 - Never commit populated `.dev.vars`, `.env`, API tokens, password material, or production secrets.
 - Do not copy a production auth secret into preview.
 - Better Auth trusted origins are derived from the configured auth URL origin; add additional origins only through a reviewed configuration change.
@@ -81,6 +82,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 
 - [ ] Dedicated production platform D1 provisioned and backed up.
 - [x] Dedicated non-production D1 provisioned for preview/testing and initial migrations applied.
+- [x] Preview Worker deployed from the Phase 2 feature branch; preview auth secret binding installed and `/healthz` smoke test passed.
 - [ ] Auth secrets and URL origins configured per environment.
 - [ ] Email delivery provider and templates verified for login/recovery/invitations.
 - [ ] Owner bootstrap procedure tested without a hardcoded identity or secret.
