@@ -57,9 +57,19 @@ The manually dispatched **Platform Preview Deploy** workflow performs:
 3. remote migration application to `gssc-it-club-platform-preview`;
 4. deployment of `gssc-it-club-platform-preview` to its workers.dev URL.
 
-Configure GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` before running it. The Cloudflare API token should have only the needed Workers and D1 permissions.
+Configure these GitHub repository secrets before running the workflow:
 
-The preview auth origin is configured in Wrangler. A unique `BETTER_AUTH_SECRET` still needs to be installed as a Cloudflare Worker secret for the preview Worker before authentication endpoints become available. Do not reuse a production secret. No custom production domain is attached.
+- `CLOUDFLARE_API_TOKEN` — a Cloudflare API token limited to the required Workers Scripts and D1 permissions for this account.
+- `CLOUDFLARE_ACCOUNT_ID` — the Cloudflare account identifier.
+- `BETTER_AUTH_SECRET` — a unique random secret of at least 32 characters for the preview environment.
+
+Generate a high-entropy value locally (do not send it in chat) with Node.js:
+
+```powershell
+node -p "require('node:crypto').randomBytes(48).toString('base64url')"
+```
+
+Save that value as the GitHub repository secret `BETTER_AUTH_SECRET`. The preview workflow validates its length and installs it using Wrangler after the Worker deployment. Do not reuse a production secret. No custom production domain is attached.
 
 ## Identity and authorization
 
