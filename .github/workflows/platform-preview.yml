@@ -86,6 +86,21 @@ jobs:
         run: |
           printf '%s' "$BETTER_AUTH_SECRET" | npx wrangler secret put BETTER_AUTH_SECRET --env preview
 
+      - name: Install transactional email configuration when available
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM: ${{ secrets.EMAIL_FROM }}
+        shell: bash
+        run: |
+          if [[ -n "$RESEND_API_KEY" && -n "$EMAIL_FROM" ]]; then
+            printf '%s' "$RESEND_API_KEY" | npx wrangler secret put RESEND_API_KEY --env preview
+            printf '%s' "$EMAIL_FROM" | npx wrangler secret put EMAIL_FROM --env preview
+          else
+            echo "::warning::Transactional email is not configured. Preview verification and password recovery emails will fail closed until RESEND_API_KEY and EMAIL_FROM repository secrets are set."
+          fi
+
       - name: Smoke test preview health endpoint
         shell: bash
         run: |
