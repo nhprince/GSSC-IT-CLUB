@@ -6,7 +6,9 @@ import {
 import type { Route } from "./+types/admin.member-detail";
 
 import { cloudflareContext } from "../cloudflare";
+import { AuthorizationError } from "../lib/authorization.server";
 import { getManagedMemberDetail } from "../lib/member-queries.server";
+import { MemberNotFoundError } from "../lib/members.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
@@ -22,7 +24,27 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     });
   }
 
-  const member = await getManagedMemberDetail(env.DB, userId, memberId);
+  let member;
+  try {
+    member = await getManagedMemberDetail(env.DB, userId, memberId);
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      throw new Response("You do not have permission to view this member record.", {
+        status: 403,
+        statusText: "Restricted area",
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    if (error instanceof MemberNotFoundError) {
+      throw new Response("The requested member record does not exist.", {
+        status: 404,
+        statusText: "Member not found",
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    throw error;
+  }
+
   return Response.json(member, {
     headers: { "Cache-Control": "private, no-store" },
   });
