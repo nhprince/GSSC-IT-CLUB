@@ -8,7 +8,10 @@ import {
 import type { Route } from "./+types/admin.members.new";
 
 import { cloudflareContext } from "../cloudflare";
-import { AuthorizationError } from "../lib/authorization.server";
+import {
+  AuthorizationError,
+  requirePermission,
+} from "../lib/authorization.server";
 import {
   createManuallyReviewedMember,
   ManualAdmissionConfirmationError,
@@ -50,7 +53,6 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { userId } = await requireVerifiedUser(env, request);
 
   try {
-    const { requirePermission } = await import("../lib/authorization.server");
     await requirePermission(env.DB, userId, "members.manage");
   } catch (error) {
     if (error instanceof AuthorizationError) {
