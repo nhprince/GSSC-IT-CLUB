@@ -1,4 +1,3 @@
--- Club-owned authorization model. Better Auth owns identity; these tables own club authority.
 CREATE TABLE IF NOT EXISTS role_definitions (
   role_key TEXT PRIMARY KEY NOT NULL,
   label TEXT NOT NULL,
@@ -27,8 +26,6 @@ CREATE TABLE IF NOT EXISTS platform_owners (
   assignment_reason TEXT NOT NULL
 );
 
--- These database guards prevent normal application code from changing the root owner.
--- A documented, separately reviewed break-glass migration is required for owner transfer.
 CREATE TRIGGER IF NOT EXISTS platform_owner_no_update
 BEFORE UPDATE ON platform_owners
 BEGIN
@@ -105,7 +102,6 @@ CREATE INDEX IF NOT EXISTS audit_events_target_idx
 CREATE INDEX IF NOT EXISTS audit_events_event_idx
   ON audit_events(event_key, created_at);
 
--- Audit history is append-only through both application services and database enforcement.
 CREATE TRIGGER IF NOT EXISTS audit_events_no_update
 BEFORE UPDATE ON audit_events
 BEGIN
@@ -155,7 +151,6 @@ INSERT OR IGNORE INTO permission_definitions (permission_key, category, descript
   ('platform.settings.manage', 'platform', 'Manage platform technical settings'),
   ('platform.owner.manage', 'platform', 'Perform root-owner recovery and transfer operations');
 
--- Executive roles have the full set of club-operational permissions, but never root-owner powers.
 INSERT OR IGNORE INTO role_permissions (role_key, permission_key)
 SELECT role_key, permission_key
 FROM role_definitions
