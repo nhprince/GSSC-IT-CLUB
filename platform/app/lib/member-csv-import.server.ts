@@ -771,7 +771,7 @@ function increment(counts: Record<string, number>, code: string) {
 async function analyzeCsv(
   db: D1Database,
   bytes: Uint8Array,
-  mapping: MemberCsvColumnMapping,
+  mapping: CsvColumnMappingForAnalysis,
 ) {
   const text = decodeUtf8(bytes);
   const records = parseMemberCsvText(text);
@@ -1089,7 +1089,7 @@ export async function commitMemberCsvImport(
     );
   }
 
-  let mapping: MemberCsvColumnMapping;
+  let mapping: PersistedMemberCsvColumnMapping;
   try {
     mapping = JSON.parse(batch.mapping_json) as PersistedMemberCsvColumnMapping;
   } catch {
