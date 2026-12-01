@@ -276,11 +276,13 @@ function MappingSelect({
   label,
   headers,
   required = false,
+  onChange,
 }: {
   name: string;
   label: string;
   headers: string[];
   required?: boolean;
+  onChange: () => void;
 }) {
   return (
     <label>
@@ -414,27 +416,32 @@ export default function AdminMemberImport() {
                   label="Member number"
                   headers={headers}
                   required
+                  onChange={() => setPreviewInvalidated(true)}
                 />
                 <MappingSelect
                   name="mapDisplayName"
                   label="Full name"
                   headers={headers}
                   required
+                  onChange={() => setPreviewInvalidated(true)}
                 />
                 <MappingSelect
                   name="mapDepartment"
                   label="Department"
                   headers={headers}
+                  onChange={() => setPreviewInvalidated(true)}
                 />
                 <MappingSelect
                   name="mapAcademicSession"
                   label="Academic session"
                   headers={headers}
+                  onChange={() => setPreviewInvalidated(true)}
                 />
                 <MappingSelect
                   name="mapJoinedAt"
                   label="Joined date"
                   headers={headers}
+                  onChange={() => setPreviewInvalidated(true)}
                 />
               </div>
               <div className="member-form-actions">
