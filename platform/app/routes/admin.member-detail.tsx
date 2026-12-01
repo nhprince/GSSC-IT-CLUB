@@ -28,14 +28,8 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   });
 }
 
-export function meta({ data }: Route.MetaArgs) {
-  return [
-    {
-      title: data?.display_name
-        ? `${data.display_name} · Member record · GSSC IT Club`
-        : "Member record · GSSC IT Club",
-    },
-  ];
+export function meta({}: Route.MetaArgs) {
+  return [{ title: "Member record · GSSC IT Club" }];
 }
 
 function formatDate(value: string) {
