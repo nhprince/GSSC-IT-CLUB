@@ -361,7 +361,7 @@ function validateMapping(
 
   for (const fieldName of IMPORT_FIELDS) {
     const selectedHeader = mapping[fieldName];
-    if (!selectedHeader) {
+    if (selectedHeader === undefined || selectedHeader === "") {
       if (fieldName === "memberNumber" || fieldName === "displayName") {
         throw new MemberCsvImportError(
           "MISSING_REQUIRED_MAPPING",
