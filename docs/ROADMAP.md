@@ -39,38 +39,59 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 **Outcome:** A deployable, testable Worker application that does not replace the production site yet.
 
-- Scaffold React Router v8, React, TypeScript, and Cloudflare Vite integration.
-- Configure Cloudflare Workers Static Assets and Wrangler.
-- Establish a strict TypeScript baseline and shared validation conventions.
-- Create the application shell, route boundaries, error handling, logging, and health/version endpoint.
-- Establish one professional design system: tokens, typography, spacing, colors, components, responsive layouts, and accessibility rules.
-- Configure local D1 and synthetic fixtures.
-- Add unit, integration, and browser-test infrastructure.
-- Add PR CI, protected preview deployment, and isolated preview data.
-- Add production deployment workflow but do not enable domain cutover.
-- Deploy to a temporary Worker/preview URL and verify the health route.
+- [x] Scaffold React Router v8, React, TypeScript, and Cloudflare Vite integration under `platform/`.
+- [x] Configure the Worker entry point, Wrangler, typed request context, and health route.
+- [x] Establish strict TypeScript settings and shared validation conventions.
+- [x] Create the isolated responsive application shell and initial design tokens.
+- [x] Configure local D1, additive migrations, and synthetic local seed data.
+- [x] Add Worker-runtime testing infrastructure and the initial health test.
+- [x] Add pull-request CI for type generation, strict TypeScript checks, tests, and build.
+- [x] Add a manually gated preview Worker deployment workflow.
+- [ ] Provision a dedicated non-production D1 database before enabling database-backed preview behavior.
+- [ ] Deploy the database-free preview Worker and verify its actual workers.dev health endpoint.
+- [ ] Add browser/E2E coverage and complete the wider accessibility/design-system audit.
+- [ ] Design and rehearse production deployment/cutover workflows; do not attach the production domain yet.
 
-**Exit criteria:** The application builds and deploys to a temporary URL; tests are automated; no production database/domain dependency exists yet.
+**Infrastructure constraint:** The connected Cloudflare account is at its 10-database D1 limit. The database suggested for deletion, `ahama-db-anti`, is bound to the production `ahama-academi` Pages project and contains real application records; it has been preserved. The existing club registration database is also not a development database. Local D1 remains available; a separate remote preview D1 is a prerequisite for testing database-backed features remotely.
 
+**Current validation:** PR #2 was merged. GitHub Actions passed dependency installation, Worker/route type generation, strict TypeScript checks, the initial Worker-runtime test, and the production build. The Cloudflare Pages branch preview was for the unchanged root static website, not the new Worker app.
+
+**Exit criteria:** The app builds and passes automated tests; a separate preview Worker is deployed and health-checked; preview database resources are isolated; there is no production database/domain dependency.
+  
 ## Phase 2 — Identity, executive authority, permissions, and audit
 
 **Outcome:** A dependable account and authority foundation used by every later module.
 
-- Integrate Better Auth with D1 for individual accounts, email/password, recovery, verification, sessions, and revocation.
-- Bootstrap the developer-owner account as permanent Platform Owner through a controlled setup procedure.
-- Seed the President and Vice President as executive administrators with full club administration authority.
-- Separate permanent technical ownership from elected committee terms.
-- Implement the configurable permission catalogue and role-to-permission mapping.
-- Support individual permission grants, role bundles, module scope, committee/project/event scope, start/end dates, delegation, and revocation.
-- Restrict broad permission assignment to Platform Owner, President, and Vice President.
-- Prevent normal UI/API operations from removing or demoting the Platform Owner root assignment.
-- Implement a shared server-side authorization guard used by every protected loader/action.
-- Implement append-only audit events for authentication/security events, role changes, sensitive reads/exports, edits, approvals, overrides, and publishing.
-- Provision the initial officer accounts through a documented, secure process.
-- Add permission-matrix and privilege-escalation tests.
+### Implemented in the current Phase 2 branch
 
-**Exit criteria:** Individual accounts work; root owner and executive privileges are seeded correctly; delegated permissions are enforced on the server; sensitive actions are attributable and auditable.
+- [x] Add Better Auth as a pinned dependency and configure the native D1 adapter inside each Worker request.
+- [x] Add the Better Auth core D1 schema as an additive migration (`user`, `session`, `account`, and `verification`).
+- [x] Disable public self-registration. Account creation is reserved for the later approved single-use invitation workflow.
+- [x] Add configurable role and permission catalogue tables with initial club role/permission definitions.
+- [x] Add time-bounded, revocable user role and individual permission assignments.
+- [x] Add global and committee/project/event/module scopes.
+- [x] Add a separate singleton Platform Owner record, protected against ordinary SQL UPDATE/DELETE.
+- [x] Add server-side permission evaluation, permission guards, grant/revoke services, and reason-required audit writes.
+- [x] Add append-only audit-event storage with database triggers preventing normal update/delete.
+- [x] Reserve CMS publication and poll approval for executive assignments rather than ordinary individual delegation.
+- [x] Add synthetic Worker-runtime tests for no public signup, root owner protection, permission inheritance, scope/expiry, executive protection, and audit immutability.
 
+### Still required before this phase is production-ready
+
+- [ ] Complete CI validation for the current branch, including Better Auth schema compatibility and all RBAC tests.
+- [ ] Add secure one-time bootstrap for the initial Platform Owner; do not hardcode a real email, user ID, or secret.
+- [ ] Provision verified individual President and Vice President accounts through a reviewed procedure and seed executive assignments from approved office-holders.
+- [ ] Add email verification, password-reset delivery, session/device management, account revocation, and recovery workflows.
+- [ ] Apply the same server-side permission guard consistently to every protected loader/action as feature modules are added.
+- [ ] Add permission-matrix, privilege-escalation, session-security, and cross-scope isolation tests.
+- [ ] Audit authentication events, sensitive reads/exports, membership decisions, attendance overrides, and publishing operations as those modules arrive.
+- [ ] Review the authority model against the constitution and advisor-approved governance requirements before enabling it in production.
+- [ ] Obtain a dedicated remote non-production D1 database (or additional quota) before remote auth testing. Do not bind the preview Worker to any existing production database.
+
+**Security boundary:** No real Platform Owner, President, Vice President, officer, or member account is bootstrapped by the current branch. Local fixtures use synthetic identities only. Better Auth endpoints return a controlled 503 in an environment without the required D1 binding and auth secrets. The preview environment is intentionally database-free.
+
+**Exit criteria:** Individual accounts, verification and recovery work; approved owner/executive assignments are correctly seeded; delegated permissions are consistently enforced on the server; audit history is attributable and immutable; privilege-escalation tests pass.
+  
 ## Phase 3 — Canonical member roster, directory, and member work hub
 
 **Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members.
