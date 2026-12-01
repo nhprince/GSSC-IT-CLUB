@@ -13,7 +13,7 @@
 - Never bind the preview Worker to `gssc_it_club_db` or any unrelated application's database.
 - Do not reuse a D1 database merely because it appears small or inactive. Verify owner, application bindings, tables, records, backups, and usage before any destructive resource operation.
 
-The user explicitly retired the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti`; both were deleted and verified absent. The separate GitHub source repository `nhprince/ahama-academi-anti` was left untouched. A dedicated APAC preview database, `gssc-it-club-platform-preview` (UUID `43ba4769-0770-42de-8e56-21f4ce24cdbb`), was created. The three current platform migrations were applied successfully to it. The account now has 9 of 10 D1 slots occupied.
+The user explicitly retired the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti`; both were deleted and verified absent. The separate GitHub source repository `nhprince/ahama-academi-anti` was left untouched. A dedicated APAC preview database, `gssc-it-club-platform-preview` (UUID `43ba4769-0770-42de-8e56-21f4ce24cdbb`), was created. The three current platform migrations were applied successfully to it. The account is back at its 10-database limit (10 of 10 slots occupied); no spare D1 slot remains.
 
 ## 2. Authentication baseline
 
