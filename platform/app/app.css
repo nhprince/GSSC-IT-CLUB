@@ -948,3 +948,190 @@ a {
     flex-direction: column;
   }
 }
+
+
+.admin-heading-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.admin-add-member-link {
+  margin-bottom: 4px;
+}
+
+.member-create-panel {
+  max-width: 900px;
+}
+
+.member-admin-form {
+  display: grid;
+  gap: 22px;
+}
+
+.member-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 16px;
+}
+
+.member-form-grid label,
+.member-status-form label {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.member-form-grid label > span,
+.member-status-form label > span {
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.member-form-grid label i {
+  color: var(--color-primary);
+  font-style: normal;
+}
+
+.member-form-grid input,
+.member-form-grid select,
+.member-form-grid textarea,
+.member-status-form select,
+.member-status-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: var(--color-text);
+  font: 13px var(--font-body);
+}
+
+.member-form-grid input,
+.member-form-grid select,
+.member-status-form select {
+  height: 44px;
+}
+
+.member-form-grid textarea,
+.member-status-form textarea {
+  min-height: 88px;
+  resize: vertical;
+}
+
+.member-form-grid input:focus,
+.member-form-grid select:focus,
+.member-form-grid textarea:focus,
+.member-status-form select:focus,
+.member-status-form textarea:focus {
+  border-color: #a7655a;
+  box-shadow: 0 0 0 3px rgb(127 2 6 / 9%);
+}
+
+.member-form-grid label small {
+  color: #93837d;
+  font-size: 10px;
+  font-weight: 400;
+}
+
+.member-form-grid label small i {
+  font-style: normal;
+}
+
+.member-form-wide {
+  grid-column: 1 / -1;
+}
+
+.member-decision-confirmation {
+  padding: 15px 16px;
+  border: 1px solid #e7d8ba;
+  border-radius: 9px;
+  background: #fbf4e8;
+}
+
+.member-decision-confirmation label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  color: #684d25;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.member-decision-confirmation input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  margin: 2px 0 0;
+  accent-color: var(--color-primary);
+}
+
+.member-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.form-error {
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid #e7c8c2;
+  border-radius: 8px;
+  background: #fcf1ef;
+  color: #863d34;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.member-status-action-panel {
+  margin-top: 18px;
+}
+
+.member-status-form {
+  display: grid;
+  grid-template-columns: minmax(180px, .75fr) minmax(260px, 1.6fr) auto;
+  align-items: end;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.member-status-form label > span {
+  color: var(--color-muted);
+}
+
+.member-status-form textarea {
+  min-height: 78px;
+}
+
+.member-status-form .member-form-actions {
+  align-self: end;
+}
+
+@media (max-width: 760px) {
+  .admin-heading-actions {
+    justify-content: flex-start;
+    margin-top: 18px;
+  }
+
+  .member-form-grid,
+  .member-status-form {
+    grid-template-columns: 1fr;
+  }
+
+  .member-form-wide {
+    grid-column: auto;
+  }
+
+  .member-status-form .member-form-actions {
+    justify-content: flex-start;
+  }
+}
