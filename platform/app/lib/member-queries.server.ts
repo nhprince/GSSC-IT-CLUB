@@ -127,7 +127,7 @@ export async function listManagedMembers(
   const offset = (page - 1) * pageSize;
 
   const clauses: string[] = [];
-  const values: Array<string> = [];
+  const values: Array<string | number> = [];
 
   if (status !== "all") {
     clauses.push("membership_status = ?");
