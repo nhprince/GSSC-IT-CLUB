@@ -60,3 +60,17 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx wrangler deploy
+
+      - name: Smoke test preview health endpoint
+        shell: bash
+        run: |
+          url="https://gssc-it-club-platform-preview.nurulhudaprince18.workers.dev/healthz"
+          for attempt in {1..12}; do
+            if curl --fail --silent --show-error "$url"; then
+              echo
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Preview health endpoint did not become healthy."
+          exit 1
