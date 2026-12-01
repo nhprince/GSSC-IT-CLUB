@@ -15,7 +15,7 @@
 | Runtime/hosting | Cloudflare Workers + Static Assets | Recommended by Cloudflare for new full-stack projects; one deployment serves assets and backend |
 | Framework | React Router v8 SSR + Cloudflare Vite plugin | Official first-class Cloudflare integration |
 | Language | TypeScript strict mode | Shared contracts across routes, actions, and data |
-| Database | Existing Cloudflare D1 evolved by migrations | Preserve current registrations; avoid a second database |
+| Database | Dedicated D1 for the unified platform, managed only through additive migrations | Keep the legacy registration DB isolated until a verified, backed-up migration and cutover; preview and production data must remain separate |
 | Query layer | Drizzle ORM plus explicit D1 SQL for critical operations | Typed schema for normal work; prepared statements/batches where atomic behavior matters |
 | Authentication | Better Auth, pinned to a tested stable version | Individual accounts, email/password, optional Google/passkeys; native D1 support |
 | Authorization | Club-owned RBAC and scoped assignments | Identity is not the same as constitutional authority |
@@ -722,3 +722,22 @@ Suggested tables: `storage_objects`, `storage_references`, `retention_policies`,
 - [ ] Internal messages enforce participant/channel access.
 - [ ] Media stays out of D1; quotas and cleanup jobs are observable.
 - [ ] Retention holds and protected record classes block unsafe cleanup.
+
+
+---
+
+## 12. Phase 1/2 implementation status and environment boundaries
+
+The current code is kept under `platform/`; the root static Pages website remains unchanged. The legacy registration site and its D1 database remain separate until a verified migration and cutover.
+
+### D1 environment policy
+
+- Local development and Worker-runtime tests use Wrangler's local D1 emulator and synthetic data.
+- A remote preview must use a dedicated non-production D1 database. It must never bind to `gssc_it_club_db` or another unrelated application's database.
+- The connected Cloudflare account currently has 10 of 10 D1 database slots occupied. A read-only inspection confirmed that `ahama-db-anti` is bound to the production `ahama-academi` Pages application and contains application tables and records; it was not deleted or repurposed.
+- Until a dedicated preview database or additional D1 capacity is available, the preview Worker remains database-free. The authentication API returns 503 when D1 or auth secrets are absent.
+- Store `BETTER_AUTH_SECRET` only in ignored local `.dev.vars` or the appropriate Cloudflare secret store. Never commit populated local secret files or reuse production secrets in previews.
+
+### Current phase boundary
+
+The Phase 2 branch contains initial Better Auth wiring, disabled public sign-up, D1 core schema, club RBAC schema, scoped server-side permission services, Platform Owner/audit database guards, and synthetic tests. It does not yet include a real account bootstrap, production auth secrets, mail delivery for verification/recovery, executive account seeding, or universal authorization guards on feature routes. Those remain explicit implementation and activation prerequisites.
