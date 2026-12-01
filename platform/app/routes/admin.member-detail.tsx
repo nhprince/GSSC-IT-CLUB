@@ -1,6 +1,9 @@
 import {
+  Form,
   isRouteErrorResponse,
   Link,
+  redirect,
+  useActionData,
   useLoaderData,
 } from "react-router";
 import type { Route } from "./+types/admin.member-detail";
@@ -11,7 +14,13 @@ import {
   getManagedMemberDetail,
   type ManagedMemberDetail,
 } from "../lib/member-queries.server";
-import { MemberNotFoundError } from "../lib/members.server";
+import {
+  changeClubMemberStatus,
+  MEMBER_STATUSES,
+  MemberConflictError,
+  MemberNotFoundError,
+  type MemberStatus,
+} from "../lib/members.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
 
 export async function loader({ request, params, context }: Route.LoaderArgs) {
@@ -51,6 +60,73 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
   return member;
 }
 
+
+export async function action({ request, params, context }: Route.ActionArgs) {
+  const { env } = context.get(cloudflareContext);
+  const { userId } = await requireVerifiedUser(env, request);
+  const memberId = params.memberId;
+
+  if (!memberId) {
+    throw new Response("The requested member record does not exist.", {
+      status: 404,
+      statusText: "Member not found",
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
+  const formData = await request.formData();
+  if (formData.get("_intent") !== "change-status") {
+    throw new Response("Unsupported member action.", {
+      status: 400,
+      statusText: "Invalid member action",
+      headers: { "Cache-Control": "no-store" },
+    });
+  }
+
+  const requestedStatus = formData.get("membershipStatus");
+  const reason = formData.get("reason");
+  if (
+    typeof requestedStatus !== "string" ||
+    !(MEMBER_STATUSES as readonly string[]).includes(requestedStatus) ||
+    typeof reason !== "string" ||
+    !reason.trim() ||
+    reason.trim().length > 500
+  ) {
+    return {
+      statusError: "Choose a valid status and provide a reason of 1–500 characters.",
+    };
+  }
+
+  try {
+    await changeClubMemberStatus(env.DB, userId, memberId, {
+      membershipStatus: requestedStatus as MemberStatus,
+      reason: reason.trim(),
+    });
+    return redirect(`/admin/members/${encodeURIComponent(memberId)}?status-updated=1`);
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      throw new Response("You do not have permission to change membership status.", {
+        status: 403,
+        statusText: "Restricted area",
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    if (error instanceof MemberNotFoundError) {
+      throw new Response("The requested member record does not exist.", {
+        status: 404,
+        statusText: "Member not found",
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    if (error instanceof MemberConflictError) {
+      return { statusError: error.message };
+    }
+    return {
+      statusError: "The membership status could not be changed. Reload the record and try again.",
+    };
+  }
+}
+
 export function headers() {
   return { "Cache-Control": "private, no-store" };
 }
@@ -73,6 +149,7 @@ function formatDate(value: string) {
 
 export default function AdminMemberDetail() {
   const member = useLoaderData<typeof loader>();
+  const actionData = useActionData<typeof action>();
 
   return (
     <main className="shell admin-shell">
@@ -162,6 +239,47 @@ export default function AdminMemberDetail() {
             <p>{member.creation_reason}</p>
           </div>
         </article>
+      </section>
+
+      <section className="admin-panel member-status-action-panel">
+        <div className="admin-panel-heading">
+          <div>
+            <p className="eyebrow">MEMBERSHIP LIFECYCLE</p>
+            <h2>Change membership status</h2>
+          </div>
+        </div>
+        <p className="admin-muted">
+          Status changes are permanent history events. Provide a clear reason; the previous status will remain in the record.
+        </p>
+        {actionData?.statusError ? (
+          <div className="form-error" role="alert">{actionData.statusError}</div>
+        ) : null}
+        <Form method="post" className="member-status-form">
+          <input type="hidden" name="_intent" value="change-status" />
+          <label>
+            <span>New status</span>
+            <select name="membershipStatus" defaultValue={member.membership_status} required>
+              {MEMBER_STATUSES.map((status) => (
+                <option key={status} value={status}>{status}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>Reason for this change</span>
+            <textarea
+              name="reason"
+              required
+              maxLength={500}
+              rows={3}
+              placeholder="Explain the official reason for changing this membership status."
+            />
+          </label>
+          <div className="member-form-actions">
+            <button className="button button-primary" type="submit">
+              Record status change
+            </button>
+          </div>
+        </Form>
       </section>
 
       <section className="admin-panel member-history-panel">
