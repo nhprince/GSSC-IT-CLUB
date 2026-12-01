@@ -21,7 +21,7 @@ function getDb(): D1Database {
 }
 
 async function insertUser(id: string, email: string) {
-  await env.DB.prepare(
+  await getDb().prepare(
     `INSERT OR IGNORE INTO "user"
       (id, name, email, emailVerified, createdAt, updatedAt)
      VALUES (?, ?, ?, 1, ?, ?)`,
@@ -84,7 +84,7 @@ describe("club authorization", () => {
   it("recognizes the permanent Platform Owner as the root authority", async () => {
     expect(await isPlatformOwner(getDb(), "test-owner")).toBe(true);
     expect(await hasPermission(getDb(), "test-owner", "platform.owner.manage")).toBe(true);
-    expect(await hasPermission(env.DB, "test-owner", "cms.publish")).toBe(true);
+    expect(await hasPermission(getDb(), "test-owner", "cms.publish")).toBe(true);
   });
 
   it("inherits CMS editing but not publication from the CMS Editor role", async () => {
@@ -97,8 +97,8 @@ describe("club authorization", () => {
       .bind("test-cms-role", now)
       .run();
 
-    expect(await hasPermission(env.DB, "test-member", "cms.edit")).toBe(true);
-    expect(await hasPermission(env.DB, "test-member", "cms.publish")).toBe(false);
+    expect(await hasPermission(getDb(), "test-member", "cms.edit")).toBe(true);
+    expect(await hasPermission(getDb(), "test-member", "cms.publish")).toBe(false);
   });
 
   it("allows delegated operational roles but protects executive authority", async () => {
@@ -119,10 +119,10 @@ describe("club authorization", () => {
       { reason: "Assigned to coordinate a training session" },
     );
 
-    expect(await hasPermission(env.DB, "test-member", "attendance.mark")).toBe(true);
+    expect(await hasPermission(getDb(), "test-member", "attendance.mark")).toBe(true);
 
     await expect(
-      assignRole(env.DB, "test-executive", "test-member", "executive_president", {
+      assignRole(getDb(), "test-executive", "test-member", "executive_president", {
         reason: "Attempt to change executive authority",
       }),
     ).rejects.toThrow(/Platform Owner/);
@@ -131,7 +131,7 @@ describe("club authorization", () => {
   });
 
   it("enforces scope boundaries and permission expiry", async () => {
-    await env.DB
+    await getDb()
       .prepare(
         `INSERT INTO user_permission_assignments
           (id, user_id, permission_key, scope_type, scope_id, valid_from, valid_until, assigned_by_user_id, grant_reason)
@@ -145,7 +145,7 @@ describe("club authorization", () => {
       .run();
 
     expect(
-      await hasPermission(env.DB, "test-member", "tasks.manage", {
+      await hasPermission(getDb(), "test-member", "tasks.manage", {
         type: "project",
         id: "project-a",
       }),
@@ -163,13 +163,13 @@ describe("club authorization", () => {
     );
 
     expect(
-      await hasPermission(env.DB, "test-member", "tasks.manage", {
+      await hasPermission(getDb(), "test-member", "tasks.manage", {
         type: "project",
         id: "project-b",
       }),
     ).toBe(true);
     expect(
-      await hasPermission(env.DB, "test-member", "tasks.manage", {
+      await hasPermission(getDb(), "test-member", "tasks.manage", {
         type: "project",
         id: "project-c",
       }),
@@ -178,20 +178,20 @@ describe("club authorization", () => {
 
   it("revokes a delegated permission and writes a permanent audit event", async () => {
     const id = await assignPermission(
-      env.DB,
+      getDb(),
       "test-owner",
       "test-member",
       "notices.manage",
       { reason: "Temporary event notice responsibility" },
     );
 
-    expect(await hasPermission(env.DB, "test-member", "notices.manage")).toBe(true);
+    expect(await hasPermission(getDb(), "test-member", "notices.manage")).toBe(true);
 
     await revokePermission(getDb(), "test-owner", id, "Event duty ended");
 
-    expect(await hasPermission(env.DB, "test-member", "notices.manage")).toBe(false);
+    expect(await hasPermission(getDb(), "test-member", "notices.manage")).toBe(false);
 
-    const audit = await env.DB
+    const audit = await getDb()
       .prepare(
         "SELECT event_key FROM audit_events WHERE target_id = ? ORDER BY created_at",
       )
@@ -214,13 +214,13 @@ describe("club authorization", () => {
     });
 
     await expect(
-      env.DB
+      getDb()
         .prepare("UPDATE audit_events SET reason = 'tampered' WHERE target_id = 'append-only'")
         .run(),
     ).rejects.toThrow(/append-only/);
 
     await expect(
-      env.DB.prepare("DELETE FROM audit_events WHERE target_id = 'append-only'").run(),
+      getDb().prepare("DELETE FROM audit_events WHERE target_id = 'append-only'").run(),
     ).rejects.toThrow(/append-only/);
   });
 });
