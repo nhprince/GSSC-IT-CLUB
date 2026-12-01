@@ -15,6 +15,11 @@ import {
 
 const now = new Date().toISOString();
 
+function getDb(): D1Database {
+  if (!env.DB) throw new Error("The local Cloudflare test D1 binding is required.");
+  return env.DB;
+}
+
 async function insertUser(id: string, email: string) {
   await env.DB.prepare(
     `INSERT OR IGNORE INTO "user"
@@ -26,13 +31,13 @@ async function insertUser(id: string, email: string) {
 }
 
 beforeAll(async () => {
-  await env.DB.exec(authSchema);
-  await env.DB.exec(authorizationSchema);
+  await getDb().exec(authSchema);
+  await getDb().exec(authorizationSchema);
   await insertUser("test-owner", "owner@example.test");
   await insertUser("test-executive", "executive@example.test");
   await insertUser("test-member", "member@example.test");
 
-  await env.DB
+  await getDb()
     .prepare(
       `INSERT OR IGNORE INTO platform_owners
         (singleton, user_id, assignment_reason)
@@ -48,7 +53,7 @@ describe("Better Auth configuration", () => {
 
   it("does not expose public account registration", async () => {
     const auth = createAuth({
-      DB: env.DB,
+      DB: getDb(),
       BETTER_AUTH_SECRET: "local-test-secret-not-for-deployment-123456789",
       BETTER_AUTH_URL: "http://localhost:5173",
     } as CloudflareEnvironment);
@@ -77,13 +82,13 @@ describe("Better Auth configuration", () => {
 
 describe("club authorization", () => {
   it("recognizes the permanent Platform Owner as the root authority", async () => {
-    expect(await isPlatformOwner(env.DB, "test-owner")).toBe(true);
-    expect(await hasPermission(env.DB, "test-owner", "platform.owner.manage")).toBe(true);
+    expect(await isPlatformOwner(getDb(), "test-owner")).toBe(true);
+    expect(await hasPermission(getDb(), "test-owner", "platform.owner.manage")).toBe(true);
     expect(await hasPermission(env.DB, "test-owner", "cms.publish")).toBe(true);
   });
 
   it("inherits CMS editing but not publication from the CMS Editor role", async () => {
-    await env.DB
+    await getDb()
       .prepare(
         `INSERT INTO user_role_assignments
           (id, user_id, role_key, scope_type, valid_from, grant_reason)
@@ -97,7 +102,7 @@ describe("club authorization", () => {
   });
 
   it("allows delegated operational roles but protects executive authority", async () => {
-    await env.DB
+    await getDb()
       .prepare(
         `INSERT INTO user_role_assignments
           (id, user_id, role_key, scope_type, valid_from, grant_reason)
@@ -107,7 +112,7 @@ describe("club authorization", () => {
       .run();
 
     const assignmentId = await assignRole(
-      env.DB,
+      getDb(),
       "test-executive",
       "test-member",
       "attendance_in_charge",
@@ -147,7 +152,7 @@ describe("club authorization", () => {
     ).toBe(false);
 
     await assignPermission(
-      env.DB,
+      getDb(),
       "test-owner",
       "test-member",
       "tasks.manage",
@@ -182,7 +187,7 @@ describe("club authorization", () => {
 
     expect(await hasPermission(env.DB, "test-member", "notices.manage")).toBe(true);
 
-    await revokePermission(env.DB, "test-owner", id, "Event duty ended");
+    await revokePermission(getDb(), "test-owner", id, "Event duty ended");
 
     expect(await hasPermission(env.DB, "test-member", "notices.manage")).toBe(false);
 
@@ -200,7 +205,7 @@ describe("club authorization", () => {
   });
 
   it("does not permit audit history to be updated or deleted", async () => {
-    await recordAuditEvent(env.DB, {
+    await recordAuditEvent(getDb(), {
       actorUserId: "test-owner",
       eventKey: "test.audit.append-only",
       targetType: "test",
