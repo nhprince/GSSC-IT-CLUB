@@ -47,7 +47,7 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [x] Add Worker-runtime testing infrastructure and the initial health test.
 - [x] Add pull-request CI for type generation, strict TypeScript checks, tests, and build.
 - [x] Add a manually gated preview Worker deployment workflow.
-- [ ] Provision a dedicated non-production D1 database before enabling database-backed preview behavior.
+- [x] Provision a dedicated non-production D1 database for preview; apply the current platform migrations and bind it only to Wrangler's named `preview` environment.
 - [ ] Deploy the database-free preview Worker and verify its actual workers.dev health endpoint.
 - [ ] Add browser/E2E coverage and complete the wider accessibility/design-system audit.
 - [ ] Design and rehearse production deployment/cutover workflows; do not attach the production domain yet.
