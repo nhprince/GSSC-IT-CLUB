@@ -1,16 +1,13 @@
 import {
   requirePermission,
 } from "./authorization.server";
+import {
+  MEMBER_STATUSES,
+  type MemberStatus,
+} from "./members.shared";
 
-export const MEMBER_STATUSES = [
-  "active",
-  "suspended",
-  "resigned",
-  "expired",
-  "alumni",
-] as const;
-
-export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+export { MEMBER_STATUSES } from "./members.shared";
+export type { MemberStatus } from "./members.shared";
 export type MemberSourceType =
   | "manual"
   | "csv"

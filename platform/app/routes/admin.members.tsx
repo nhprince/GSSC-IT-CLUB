@@ -101,7 +101,12 @@ export default function AdminMembers() {
           <h1>Member roster</h1>
           <p>Canonical membership records. Applicants and unapproved submissions are not shown here.</p>
         </div>
-        <Link className="button button-secondary admin-back-link" to="/">Platform home</Link>
+        <div className="admin-heading-actions">
+          <Link className="button button-primary admin-add-member-link" to="/admin/members/new">
+            Add member <span aria-hidden="true">＋</span>
+          </Link>
+          <Link className="button button-secondary admin-back-link" to="/">Platform home</Link>
+        </div>
       </section>
 
       <section className="admin-panel" aria-labelledby="roster-filters-title">

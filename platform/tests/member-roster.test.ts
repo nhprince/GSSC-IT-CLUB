@@ -6,6 +6,9 @@ import {
   createClubMember,
   MemberConflictError,
 } from "../app/lib/members.server";
+import {
+  createManuallyReviewedMember,
+} from "../app/lib/member-admin.server";
 
 function getDb(): D1Database {
   if (!env.DB) throw new Error("The local Cloudflare test D1 binding is required.");
@@ -127,6 +130,105 @@ describe("canonical member roster", () => {
       event_key: "members.created",
       actor_user_id: adminId,
       target_type: "club_member",
+      target_id: id,
+    });
+  });
+
+  it("does not create a manual member record without explicit decision confirmation", async () => {
+    const number = memberNumber();
+    const input = createInput({ memberNumber: number });
+
+    await expect(
+      createManuallyReviewedMember(getDb(), adminId, input, false),
+    ).rejects.toThrow(/already recognized this person as a member/i);
+
+    const member = await getDb()
+      .prepare("SELECT id FROM club_members WHERE member_number = ?")
+      .bind(number)
+      .first();
+    expect(member).toBeNull();
+  });
+
+  it("creates a manually reviewed member with actor, reason, history and audit attribution", async () => {
+    const input = createInput({
+      displayName: "Reviewed Manual Member",
+      reason: "Recognized in approved committee minutes",
+      sourceReference: "minutes:2026-11-27:item-4",
+    });
+
+    const id = await createManuallyReviewedMember(
+      getDb(),
+      adminId,
+      input,
+      true,
+    );
+
+    const member = await getDb()
+      .prepare(
+        `SELECT member_number, display_name, membership_status, source_type,
+                source_reference, created_by_user_id, creation_reason
+         FROM club_members WHERE id = ?`,
+      )
+      .bind(id)
+      .first<{
+        member_number: string;
+        display_name: string;
+        membership_status: string;
+        source_type: string;
+        source_reference: string;
+        created_by_user_id: string;
+        creation_reason: string;
+      }>();
+
+    expect(member).toMatchObject({
+      member_number: input.memberNumber,
+      display_name: input.displayName,
+      membership_status: "active",
+      source_type: "manual",
+      source_reference: "minutes:2026-11-27:item-4",
+      created_by_user_id: adminId,
+      creation_reason: input.reason,
+    });
+
+    const statusEvent = await getDb()
+      .prepare(
+        `SELECT previous_status, new_status, reason, changed_by_user_id, change_source
+         FROM member_status_events WHERE member_id = ? LIMIT 1`,
+      )
+      .bind(id)
+      .first<{
+        previous_status: string | null;
+        new_status: string;
+        reason: string;
+        changed_by_user_id: string;
+        change_source: string;
+      }>();
+
+    expect(statusEvent).toMatchObject({
+      previous_status: null,
+      new_status: "active",
+      reason: input.reason,
+      changed_by_user_id: adminId,
+      change_source: "manual",
+    });
+
+    const audit = await getDb()
+      .prepare(
+        `SELECT event_key, actor_user_id, reason, target_id
+         FROM audit_events WHERE target_id = ? AND event_key = 'members.created'`,
+      )
+      .bind(id)
+      .first<{
+        event_key: string;
+        actor_user_id: string;
+        reason: string;
+        target_id: string;
+      }>();
+
+    expect(audit).toEqual({
+      event_key: "members.created",
+      actor_user_id: adminId,
+      reason: input.reason,
       target_id: id,
     });
   });
