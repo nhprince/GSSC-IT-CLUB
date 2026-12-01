@@ -122,9 +122,8 @@ export async function listManagedMembers(
 
   const search = normalizeSearch(filters.search);
   const status = normalizeStatus(filters.status);
-  const page = normalizePage(filters.page);
+  const requestedPage = normalizePage(filters.page);
   const pageSize = normalizePageSize(filters.pageSize);
-  const offset = (page - 1) * pageSize;
 
   const clauses: string[] = [];
   const values: Array<string | number> = [];
@@ -137,29 +136,29 @@ export async function listManagedMembers(
   if (search) {
     const pattern = `%${escapeLike(search)}%`;
     clauses.push(
-      "(member_number LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\' OR COALESCE(department, '') LIKE ? ESCAPE '\\')",
+      "(member_number LIKE ? ESCAPE '\\\\' OR display_name LIKE ? ESCAPE '\\\\' OR COALESCE(department, '') LIKE ? ESCAPE '\\\\')",
     );
     values.push(pattern, pattern, pattern);
   }
 
   const where = clauses.length > 0 ? `WHERE ${clauses.join(" AND ")}` : "";
-
-  const [count, result] = await Promise.all([
-    db.prepare(
-      `SELECT COUNT(*) AS total FROM club_members ${where}`,
-    ).bind(...values).first<{ total: number }>(),
-    db.prepare(
-      `SELECT id, member_number, display_name, department, academic_session,
-              membership_status, joined_at, updated_at
-       FROM club_members
-       ${where}
-       ORDER BY display_name COLLATE NOCASE ASC, member_number ASC, id ASC
-       LIMIT ? OFFSET ?`,
-    ).bind(...values, pageSize, offset).all<ManagedMemberSummary>(),
-  ]);
+  const count = await db.prepare(
+    `SELECT COUNT(*) AS total FROM club_members ${where}`,
+  ).bind(...values).first<{ total: number }>();
 
   const total = count?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / pageSize));
+  const page = Math.min(requestedPage, pageCount);
+  const offset = (page - 1) * pageSize;
+
+  const result = await db.prepare(
+    `SELECT id, member_number, display_name, department, academic_session,
+            membership_status, joined_at, updated_at
+     FROM club_members
+     ${where}
+     ORDER BY display_name COLLATE NOCASE ASC, member_number ASC, id ASC
+     LIMIT ? OFFSET ?`,
+  ).bind(...values, pageSize, offset).all<ManagedMemberSummary>();
 
   await recordAuditEvent(db, {
     actorUserId,
