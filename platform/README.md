@@ -111,7 +111,8 @@ MEM-002 CSV dry-run/commit services are merged in PR #10 and migration `0006` is
 - `/healthz` — machine-readable health endpoint
 - `/api/auth/*` — Better Auth resource route
 - `/admin/members` — verified-session, `members.manage`-guarded administrative roster list/search
-- `/admin/members/:memberId` — audited administrative member detail and status history
+- `/admin/members/new` — reviewed manual member creation, requiring `members.manage` and explicit confirmation of an already-made club decision
+- `/admin/members/:memberId` — audited administrative member detail, status history, and reason-required status-change action
 
 ## Quality checks
 
