@@ -56,7 +56,7 @@ The Platform Owner is a permanent technical root assignment, separate from elect
 ## 5. Member import data handling
 
 - CSV uploads are parsed in Worker memory; uploaded bytes and raw row values are not persisted to D1, object storage, audit metadata, or logs.
-- Only selected header mapping, a SHA-256 checksum, sanitized source label, expiry, row counts, and aggregate error codes are stored for an import preview.
+- Only numeric selected-column indexes, a SHA-256 checksum, a generic source label, expiry, row counts, and aggregate error codes are stored for an import preview. Original filenames and CSV header text are not persisted.
 - The importer rejects malformed UTF-8/CSV, formula-like cells, and headers suggesting private contact, guardian, address, identity, photo, or similar personal data.
 - Import previews expire after 24 hours and are limited to 25 non-empty data rows per atomic batch.
 - Commit requires explicit confirmation, a reason, the same file checksum, a fresh member-number duplicate check, and zero rejected rows.
