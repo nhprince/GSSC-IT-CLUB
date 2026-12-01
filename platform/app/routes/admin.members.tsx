@@ -6,7 +6,11 @@ import {
 import type { Route } from "./+types/admin.members";
 
 import { cloudflareContext } from "../cloudflare";
-import { listManagedMembers } from "../lib/member-queries.server";
+import { AuthorizationError } from "../lib/authorization.server";
+import {
+  listManagedMembers,
+  ManagedRosterInputError,
+} from "../lib/member-queries.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
 
 function positiveInteger(value: string | null, fallback: number) {
@@ -20,12 +24,31 @@ export async function loader({ request, context }: Route.LoaderArgs) {
   const { userId } = await requireVerifiedUser(env, request);
   const url = new URL(request.url);
 
-  const result = await listManagedMembers(env.DB, userId, {
-    search: url.searchParams.get("q") ?? "",
-    status: url.searchParams.get("status") ?? "all",
-    page: positiveInteger(url.searchParams.get("page"), 1),
-    pageSize: positiveInteger(url.searchParams.get("pageSize"), 25),
-  });
+  let result;
+  try {
+    result = await listManagedMembers(env.DB, userId, {
+      search: url.searchParams.get("q") ?? "",
+      status: url.searchParams.get("status") ?? "all",
+      page: positiveInteger(url.searchParams.get("page"), 1),
+      pageSize: positiveInteger(url.searchParams.get("pageSize"), 25),
+    });
+  } catch (error) {
+    if (error instanceof AuthorizationError) {
+      throw new Response("You do not have permission to view the administrative roster.", {
+        status: 403,
+        statusText: "Restricted area",
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    if (error instanceof ManagedRosterInputError) {
+      throw new Response(error.message, {
+        status: 400,
+        statusText: "Invalid roster filters",
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    throw error;
+  }
 
   return Response.json(result, {
     headers: { "Cache-Control": "private, no-store" },
