@@ -4,7 +4,10 @@
   "main": "./workers/app.ts",
   "compatibility_date": "2026-11-29",
   "observability": {
-    "enabled": true
+    "enabled": true,
+    "traces": {
+      "enabled": true
+    }
   },
   "d1_databases": [
     {
@@ -19,8 +22,17 @@
       "name": "gssc-it-club-platform-preview",
       "workers_dev": true,
       "vars": {
-        "APP_ENV": "preview"
-      }
+        "APP_ENV": "preview",
+        "BETTER_AUTH_URL": "https://gssc-it-club-platform-preview.nurulhudaprince18.workers.dev"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "gssc-it-club-platform-preview",
+          "database_id": "43ba4769-0770-42de-8e56-21f4ce24cdbb",
+          "migrations_dir": "./migrations"
+        }
+      ]
     }
   }
 }
