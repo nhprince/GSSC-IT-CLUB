@@ -44,7 +44,7 @@ A dedicated preview database has now been provisioned:
 
 The D1 binding exists only in `env.preview.d1_databases`. The local emulator binding remains in the top-level Wrangler configuration. The preview database is not the club's production database.
 
-The old Cloudflare Pages project `ahama-academi` and its database `ahama-db-anti` were deleted at the user's explicit request. The application repository `nhprince/ahama-academi-anti` was left untouched. The connected account now has nine D1 databases.
+The old Cloudflare Pages project `ahama-academi` and its database `ahama-db-anti` were deleted at the user's explicit request. The application repository `nhprince/ahama-academi-anti` was left untouched. The connected account has 10 of 10 D1 database slots occupied after creating the replacement preview database.
 
 The three current migration files have been applied successfully to the new preview database through Cloudflare's D1 API. The schema contains Better Auth identity/session tables, club roles and permission definitions, scoped assignments, Platform Owner protection, and append-only audit history. It contains no real member or officer accounts.
 
