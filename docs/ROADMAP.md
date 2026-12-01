@@ -37,40 +37,64 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 ## Phase 1 — Unified application foundation
 
-**Outcome:** A deployable, testable Worker application that does not replace the production site yet.
+**Outcome:** A testable Worker application and isolated preview environment that do not replace the production site.
 
-- Scaffold React Router v8, React, TypeScript, and Cloudflare Vite integration.
-- Configure Cloudflare Workers Static Assets and Wrangler.
-- Establish a strict TypeScript baseline and shared validation conventions.
-- Create the application shell, route boundaries, error handling, logging, and health/version endpoint.
-- Establish one professional design system: tokens, typography, spacing, colors, components, responsive layouts, and accessibility rules.
-- Configure local D1 and synthetic fixtures.
-- Add unit, integration, and browser-test infrastructure.
-- Add PR CI, protected preview deployment, and isolated preview data.
-- Add production deployment workflow but do not enable domain cutover.
-- Deploy to a temporary Worker/preview URL and verify the health route.
+- [x] Scaffold React Router v8, React, TypeScript, and Cloudflare Vite integration under `platform/`.
+- [x] Configure the Worker entry point, Wrangler, typed request context, health route, and responsive foundation UI.
+- [x] Establish strict TypeScript settings and shared validation conventions.
+- [x] Configure local D1, additive migrations, and synthetic local seed data.
+- [x] Add Worker-runtime tests and PR CI for type generation, strict TypeScript, tests, and production build.
+- [x] Add a manually gated preview Worker deployment workflow with migration and post-deploy health checks.
+- [x] Provision dedicated APAC preview D1 `gssc-it-club-platform-preview` (`43ba4769-0770-42de-8e56-21f4ce24cdbb`).
+- [x] Bind that database only in Wrangler's named `preview` environment; preserve local D1 as a separate emulator.
+- [x] Apply migrations `0001`–`0003` to the new preview database and verify Better Auth/RBAC/audit tables and protection triggers.
+- [x] Deploy the preview Worker from the Phase 2 feature branch and verify its workers.dev `/healthz` endpoint.
+- [x] Install a unique preview `BETTER_AUTH_SECRET` and verify the Worker has the secret binding; [ ] complete a remote authentication-route smoke test (public signup must remain disabled).
+- [ ] Add browser/E2E coverage and complete the wider accessibility/design-system audit.
+- [ ] Design and rehearse production deployment/cutover workflows; do not attach the production domain yet.
 
-**Exit criteria:** The application builds and deploys to a temporary URL; tests are automated; no production database/domain dependency exists yet.
+**Infrastructure retirement:** At the user's explicit request, the Cloudflare Pages project `ahama-academi` and its D1 database `ahama-db-anti` were deleted and verified absent. The separate GitHub repository `nhprince/ahama-academi-anti` was preserved. The replacement preview D1 database was created and initialized. The account is back at its 10-database limit (10 of 10 slots occupied). The live GSSC registration database `gssc_it_club_db` remains untouched and is never used by preview.
 
+**Current validation:** PR #2 was merged. Phase 2 CI passed dependency installation, Wrangler/React Router type generation, strict TypeScript checks, all 11 Worker-runtime tests, and the production Worker build. The dedicated preview Worker was then deployed successfully from `feat/phase-2-identity-rbac-audit` (GitHub Actions run `46574868452`); remote D1 migrations `0001`–`0003` are registered, the `/healthz` smoke test passed, and the Worker has the preview D1 and `BETTER_AUTH_SECRET` bindings. An earlier accidental dispatch from `main` deployed the older foundation build, but the subsequent feature-branch deployment replaced it. The preview workflow now rejects dispatches from `main`. The normal Cloudflare Pages branch preview is for the unchanged root static website, not the new Worker app.
+
+**Exit criteria:** The app builds and passes automated tests; the preview Worker is deployed and health-checked; preview database resources are isolated; no production database/domain dependency exists.
+  
 ## Phase 2 — Identity, executive authority, permissions, and audit
 
 **Outcome:** A dependable account and authority foundation used by every later module.
 
-- Integrate Better Auth with D1 for individual accounts, email/password, recovery, verification, sessions, and revocation.
-- Bootstrap the developer-owner account as permanent Platform Owner through a controlled setup procedure.
-- Seed the President and Vice President as executive administrators with full club administration authority.
-- Separate permanent technical ownership from elected committee terms.
-- Implement the configurable permission catalogue and role-to-permission mapping.
-- Support individual permission grants, role bundles, module scope, committee/project/event scope, start/end dates, delegation, and revocation.
-- Restrict broad permission assignment to Platform Owner, President, and Vice President.
-- Prevent normal UI/API operations from removing or demoting the Platform Owner root assignment.
-- Implement a shared server-side authorization guard used by every protected loader/action.
-- Implement append-only audit events for authentication/security events, role changes, sensitive reads/exports, edits, approvals, overrides, and publishing.
-- Provision the initial officer accounts through a documented, secure process.
-- Add permission-matrix and privilege-escalation tests.
+### Implemented in the current Phase 2 branch
 
-**Exit criteria:** Individual accounts work; root owner and executive privileges are seeded correctly; delegated permissions are enforced on the server; sensitive actions are attributable and auditable.
+- [x] Add Better Auth as a pinned dependency and configure the native D1 adapter inside each Worker request.
+- [x] Add the Better Auth core D1 schema as an additive migration (`user`, `session`, `account`, and `verification`).
+- [x] Disable public self-registration; applicants cannot create accounts by submitting an application.
+- [x] Add configurable role and permission catalogue tables with initial club role/permission definitions.
+- [x] Add time-bounded, revocable user role and individual permission assignments.
+- [x] Add global and committee/project/event/module scopes.
+- [x] Add a separate singleton Platform Owner record protected against ordinary SQL UPDATE/DELETE.
+- [x] Add server-side permission evaluation, guards, grant/revoke services, and reason-required audit writes.
+- [x] Add append-only audit-event storage with database triggers preventing ordinary update/delete.
+- [x] Reserve CMS publication and poll approval for executive assignments, not ordinary editors/drafters.
+- [x] Add synthetic Worker-runtime tests for disabled signup, owner protection, permission inheritance, scope/expiry, executive boundaries, revocation, and audit immutability.
+- [x] Provision the isolated preview D1 database and apply the current identity/RBAC/audit schema.
 
+### Still required before this phase is production-ready
+
+- [x] Complete the latest CI run after the preview Wrangler binding type correction (typecheck, 11 Worker-runtime tests, and production build passed).
+- [x] Deploy the preview Worker and install a unique preview `BETTER_AUTH_SECRET` (feature-branch deployment verified; remote auth-route smoke test remains).
+- [ ] Add a secure one-time bootstrap procedure for the initial Platform Owner; do not hardcode a real email, user ID, or secret.
+- [ ] Provision verified President and Vice President accounts through a reviewed process and seed executive assignments from approved office-holder records.
+- [ ] Add email verification, password-reset delivery, session/device management, account revocation, and recovery workflows.
+- [ ] Apply the permission guard consistently to every protected loader/action as feature modules are built.
+- [ ] Add permission-matrix, privilege-escalation, session-security, and cross-scope isolation tests.
+- [ ] Audit authentication events, sensitive reads/exports, membership decisions, attendance overrides, and publishing operations as those modules arrive.
+- [ ] Review the authority model against the constitution and advisor-approved governance requirements before production activation.
+- [ ] Provision a separate dedicated production platform D1 database before production cutover; never use `gssc_it_club_db` for the new platform.
+
+**Security boundary:** No real Platform Owner, President, Vice President, officer, or member account is bootstrapped by the current branch. Local and preview schemas contain only synthetic test identities or no user identities. The preview database currently has zero user accounts, sessions, owner records, and audit events. Authentication requires the preview D1 binding and a unique environment secret. The production registration application remains separate.
+
+**Exit criteria:** Individual accounts, verification and recovery work; approved owner/executive assignments are correctly seeded; delegated permissions are consistently enforced on the server; audit history is attributable and immutable; privilege-escalation tests pass.
+  
 ## Phase 3 — Canonical member roster, directory, and member work hub
 
 **Outcome:** A verified active-member list and a useful authenticated member workspace, without confusing applicants with members.

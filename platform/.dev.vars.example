@@ -1,0 +1,4 @@
+# Local development only. Copy to .dev.vars and generate a unique secret.
+# Never reuse a production secret or commit the populated .dev.vars file.
+BETTER_AUTH_URL=http://localhost:5173
+BETTER_AUTH_SECRET=replace-this-with-a-random-secret-at-least-32-characters-long

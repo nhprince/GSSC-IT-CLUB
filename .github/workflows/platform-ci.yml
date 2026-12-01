@@ -6,11 +6,13 @@ on:
     paths:
       - "platform/**"
       - ".github/workflows/platform-ci.yml"
+      - ".github/workflows/platform-preview.yml"
   push:
     branches: [main]
     paths:
       - "platform/**"
       - ".github/workflows/platform-ci.yml"
+      - ".github/workflows/platform-preview.yml"
   workflow_dispatch:
 
 permissions:

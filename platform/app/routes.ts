@@ -7,4 +7,5 @@ import {
 export default [
   index("routes/home.tsx"),
   route("healthz", "routes/health.ts"),
+  route("api/auth/*", "routes/api.auth.ts"),
 ] satisfies RouteConfig;

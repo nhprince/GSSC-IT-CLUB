@@ -9,5 +9,6 @@ platform/build/
 platform/.wrangler/
 platform/worker-configuration.d.ts
 platform/.dev.vars*
+!platform/.dev.vars.example
 platform/.env*
 platform/*.tsbuildinfo

@@ -1,7 +1,9 @@
 import { createContext } from "react-router";
 
 declare global {
-  interface CloudflareEnvironment extends Env {}
+  interface CloudflareEnvironment extends Env {
+    BETTER_AUTH_SECRET?: string;
+  }
 }
 
 export const cloudflareContext = createContext<{

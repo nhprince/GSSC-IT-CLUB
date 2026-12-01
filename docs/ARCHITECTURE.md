@@ -15,7 +15,7 @@
 | Runtime/hosting | Cloudflare Workers + Static Assets | Recommended by Cloudflare for new full-stack projects; one deployment serves assets and backend |
 | Framework | React Router v8 SSR + Cloudflare Vite plugin | Official first-class Cloudflare integration |
 | Language | TypeScript strict mode | Shared contracts across routes, actions, and data |
-| Database | Existing Cloudflare D1 evolved by migrations | Preserve current registrations; avoid a second database |
+| Database | Dedicated D1 for the unified platform, managed only through additive migrations | Keep the legacy registration DB isolated until a verified, backed-up migration and cutover; preview and production data must remain separate |
 | Query layer | Drizzle ORM plus explicit D1 SQL for critical operations | Typed schema for normal work; prepared statements/batches where atomic behavior matters |
 | Authentication | Better Auth, pinned to a tested stable version | Individual accounts, email/password, optional Google/passkeys; native D1 support |
 | Authorization | Club-owned RBAC and scoped assignments | Identity is not the same as constitutional authority |
@@ -722,3 +722,28 @@ Suggested tables: `storage_objects`, `storage_references`, `retention_policies`,
 - [ ] Internal messages enforce participant/channel access.
 - [ ] Media stays out of D1; quotas and cleanup jobs are observable.
 - [ ] Retention holds and protected record classes block unsafe cleanup.
+
+
+---
+
+## 12. Phase 1/2 implementation status and environment boundaries
+
+The current code lives under `platform/`; the root static Pages website remains unchanged. The legacy GSSC registration site and its production D1 database remain separate until a verified migration and cutover.
+
+### D1 environment policy
+
+- Local development and Worker-runtime tests use Wrangler's local D1 emulator and synthetic data only.
+- The named Wrangler `preview` environment binds to the dedicated APAC D1 database `gssc-it-club-platform-preview` (`43ba4769-0770-42de-8e56-21f4ce24cdbb`).
+- The three current platform migrations have been applied to that preview database: metadata, Better Auth identity/session schema, club RBAC, Platform Owner protections, and append-only audit history.
+- Preview must never bind to `gssc_it_club_db` or another unrelated application's database.
+- A separate dedicated production platform D1 database is required before production cutover.
+- At the user's explicit request, the Cloudflare Pages project `ahama-academi` and D1 database `ahama-db-anti` were deleted. The separate GitHub repository `nhprince/ahama-academi-anti` was preserved.
+- The connected Cloudflare account is at 10 of 10 D1 slots after creating the replacement preview database.
+- The preview Worker has not yet been deployed. Its configured auth origin is `https://gssc-it-club-platform-preview.nurulhudaprince18.workers.dev`; install a unique `BETTER_AUTH_SECRET` as a Cloudflare Worker secret before auth routes can work.
+- Store secrets only in ignored local `.dev.vars` or the appropriate Cloudflare secret store. Never commit populated local secret files or reuse production secrets in previews.
+
+### Current Phase 2 boundary
+
+The Phase 2 branch contains initial Better Auth wiring, disabled public sign-up, the D1 core schema, club RBAC schema, scoped server-side permission services, Platform Owner/audit database guards, and passing synthetic tests from the last successful Phase 2 CI run. The latest preview-binding CI run is validating the Wrangler-generated preview environment types after a type declaration correction.
+
+No real owner, executive, officer, or member account has been bootstrapped. Email verification/recovery delivery, invitation creation, executive account seeding, and universal authorization guards on future feature routes remain implementation and activation prerequisites.
