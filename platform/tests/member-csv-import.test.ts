@@ -185,15 +185,22 @@ describe("reviewed member CSV import", () => {
       }),
     ).rejects.toMatchObject({ code: "INVALID_UTF8" });
 
-    await expect(
-      preview('Member Number,Full Name,Department,Session,Joined At\n=1+1,Formula,Science,2025-2026,2026-01-01'),
-    ).rejects.toMatchObject({ code: "FORMULA_CELL" });
+    const formulaCsv = [
+      "Member Number,Full Name,Department,Session,Joined At",
+      "=1+1,Formula,Science,2025-2026,2026-01-01",
+    ].join("\\n");
+    const formulaPreview = await preview(formulaCsv);
+    expect(formulaPreview.rowErrors).toEqual([
+      { rowNumber: 2, codes: ["FORMULA_CELL"] },
+    ]);
 
-    await expect(
-      preview(
-        "Member Number,Full Name,Email,Department,Session,Joined At\nC-123,Private Person,private@example.test,Science,2025-2026,2026-01-01",
-      ),
-    ).rejects.toMatchObject({ code: "SENSITIVE_COLUMNS" });
+    const sensitiveCsv = [
+      "Member Number,Full Name,Email,Department,Session,Joined At",
+      "C-123,Private Person,private@example.test,Science,2025-2026,2026-01-01",
+    ].join("\\n");
+    await expect(preview(sensitiveCsv)).rejects.toMatchObject({
+      code: "SENSITIVE_COLUMNS",
+    });
 
     await expect(
       previewMemberCsvImport(getDb(), adminId, {
