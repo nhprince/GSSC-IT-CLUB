@@ -17,7 +17,7 @@
     "db:migrate:local": "wrangler d1 migrations apply gssc-it-club-platform-local --local",
     "db:seed:local": "wrangler d1 execute gssc-it-club-platform-local --local --file=./seed.local.sql",
     "deploy:preview": "npm run build -- --mode preview && wrangler deploy",
-    "db:migrate:preview": "wrangler d1 migrations apply gssc-it-club-platform-preview --remote --env preview --yes"
+    "db:migrate:preview": "wrangler d1 migrations apply gssc-it-club-platform-preview --remote --env preview --force"
   },
   "dependencies": {
     "isbot": "5.1.36",
