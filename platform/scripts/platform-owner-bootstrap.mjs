@@ -278,9 +278,9 @@ async function main() {
     stdout.write([
       "Platform Owner operator bootstrap (preview only)",
       "",
-      "  npm run owner:bootstrap -- prepare",
-      "  npm run owner:bootstrap -- issue-challenge --operator \"Cloudflare operator label\"",
-      "  npm run owner:bootstrap -- commit --email owner@example.com --operator \"Cloudflare operator label\"",
+      "  npm run owner:bootstrap -- prepare --env preview",
+      "  npm run owner:bootstrap -- issue-challenge --env preview --operator \"Cloudflare operator label\"",
+      "  npm run owner:bootstrap -- commit --env preview --email owner@example.com --operator \"Cloudflare operator label\"",
       "",
       "Prepare creates or re-sends verification for an identity; it never assigns owner authority.",
       "Issue-challenge prints a fresh random token once and stores only its SHA-256 digest.",
