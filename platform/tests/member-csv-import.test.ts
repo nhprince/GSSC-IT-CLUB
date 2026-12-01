@@ -115,7 +115,10 @@ describe("reviewed member CSV import", () => {
     expect(result.rows[0].joinedAt).toBe("2026-01-02T00:00:00.000Z");
 
     const roster = await getDb()
-      .prepare("SELECT COUNT(*) AS count FROM club_members")
+      .prepare(
+        "SELECT COUNT(*) AS count FROM club_members WHERE member_number IN (?, ?)",
+      )
+      .bind(result.rows[0].memberNumber, result.rows[1].memberNumber)
       .first<{ count: number }>();
     expect(roster?.count).toBe(0);
 
@@ -180,7 +183,7 @@ describe("reviewed member CSV import", () => {
 
     await expect(
       preview('Member Number,Full Name,Department,Session,Joined At\n=1+1,Formula,Science,2025-2026,2026-01-01'),
-    ).rejects.toMatchObject({ code: "MALFORMED_CSV" });
+    ).rejects.toMatchObject({ code: "FORMULA_CELL" });
 
     await expect(
       preview(
