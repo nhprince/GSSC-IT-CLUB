@@ -5,11 +5,14 @@ import {
   redirect,
   useActionData,
   useLoaderData,
+  useSearchParams,
 } from "react-router";
 import type { Route } from "./+types/admin.member-detail";
 
 import { cloudflareContext } from "../cloudflare";
-import { AuthorizationError } from "../lib/authorization.server";
+import { formatClubDateTime } from "../lib/attendance.format";
+import { getMemberAttendanceHistory } from "../lib/attendance.server";
+import { AuthorizationError, hasPermission } from "../lib/authorization.server";
 import {
   getManagedMemberDetail,
   type ManagedMemberDetail,
@@ -18,6 +21,7 @@ import {
   changeClubMemberStatus,
   MemberConflictError,
   MemberNotFoundError,
+  updateClubMemberProfile,
 } from "../lib/members.server";
 import {
   MEMBER_STATUSES,
@@ -59,7 +63,11 @@ export async function loader({ request, params, context }: Route.LoaderArgs) {
     throw error;
   }
 
-  return member;
+  const attendance = (await hasPermission(env.DB, userId, "attendance.read"))
+    ? await getMemberAttendanceHistory(env.DB, userId, memberId, 25)
+    : null;
+
+  return { ...member, attendance };
 }
 
 
@@ -77,6 +85,47 @@ export async function action({ request, params, context }: Route.ActionArgs) {
   }
 
   const formData = await request.formData();
+  if (formData.get("_intent") === "update-profile") {
+    const text = (key: string) => {
+      const value = formData.get(key);
+      return typeof value === "string" ? value : "";
+    };
+    try {
+      await updateClubMemberProfile(env.DB, userId, memberId, {
+        displayName: text("displayName"),
+        department: text("department"),
+        academicSession: text("academicSession"),
+        reason: text("reason"),
+        expectedUpdatedAt: text("expectedUpdatedAt"),
+      });
+      return redirect(`/admin/members/${encodeURIComponent(memberId)}?profile-updated=1`);
+    } catch (error) {
+      if (error instanceof AuthorizationError) {
+        throw new Response("You do not have permission to edit member records.", {
+          status: 403,
+          statusText: "Restricted area",
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+      if (error instanceof MemberNotFoundError) {
+        throw new Response("The requested member record does not exist.", {
+          status: 404,
+          statusText: "Member not found",
+          headers: { "Cache-Control": "no-store" },
+        });
+      }
+      if (error instanceof MemberConflictError) {
+        return { profileError: error.message };
+      }
+      return {
+        profileError:
+          error instanceof Error && /must (contain|not exceed)/.test(error.message)
+            ? error.message
+            : "The profile could not be updated. Reload the record and try again.",
+      };
+    }
+  }
+
   if (formData.get("_intent") !== "change-status") {
     throw new Response("Unsupported member action.", {
       status: 400,
@@ -152,6 +201,12 @@ function formatDate(value: string) {
 export default function AdminMemberDetail() {
   const member = useLoaderData<typeof loader>();
   const actionData = useActionData<typeof action>();
+  const [searchParams] = useSearchParams();
+  const notice = searchParams.has("profile-updated")
+    ? "Profile details saved and audited."
+    : searchParams.has("status-updated")
+      ? "Membership status updated and audited."
+      : null;
 
   return (
     <main className="shell admin-shell">
@@ -171,6 +226,24 @@ export default function AdminMemberDetail() {
         <span aria-hidden="true">/</span>
         <span>{member.member_number}</span>
       </div>
+
+      {notice ? (
+        <div
+          role="status"
+          style={{
+            padding: "12px 14px",
+            marginBottom: 18,
+            border: "1px solid #bfdcc9",
+            borderRadius: 8,
+            background: "#eff8f2",
+            color: "#24593a",
+            fontSize: 12,
+            lineHeight: 1.6,
+          }}
+        >
+          {notice}
+        </div>
+      ) : null}
 
       <section className="admin-page-heading member-detail-heading">
         <div>
@@ -246,6 +319,45 @@ export default function AdminMemberDetail() {
       <section className="admin-panel member-status-action-panel">
         <div className="admin-panel-heading">
           <div>
+            <p className="eyebrow">PROFILE</p>
+            <h2>Edit profile details</h2>
+          </div>
+        </div>
+        <p className="admin-muted">
+          Member number, join date, source and status cannot be edited here. Every edit is audited
+          with its reason; the audit record lists the changed fields only.
+        </p>
+        {actionData && "profileError" in actionData && actionData.profileError ? (
+          <div className="form-error" role="alert">{actionData.profileError}</div>
+        ) : null}
+        <Form method="post" className="member-status-form">
+          <input type="hidden" name="_intent" value="update-profile" />
+          <input type="hidden" name="expectedUpdatedAt" value={member.updated_at} />
+          <label>
+            <span>Display name</span>
+            <input name="displayName" defaultValue={member.display_name} required maxLength={120} />
+          </label>
+          <label>
+            <span>Department</span>
+            <input name="department" defaultValue={member.department ?? ""} maxLength={80} />
+          </label>
+          <label>
+            <span>Academic session</span>
+            <input name="academicSession" defaultValue={member.academic_session ?? ""} maxLength={40} />
+          </label>
+          <label>
+            <span>Reason for this edit</span>
+            <textarea name="reason" required maxLength={500} rows={2} placeholder="Why is this correction being made?" />
+          </label>
+          <div className="member-form-actions">
+            <button className="button button-primary" type="submit">Save profile changes</button>
+          </div>
+        </Form>
+      </section>
+
+      <section className="admin-panel member-status-action-panel">
+        <div className="admin-panel-heading">
+          <div>
             <p className="eyebrow">MEMBERSHIP LIFECYCLE</p>
             <h2>Change membership status</h2>
           </div>
@@ -283,6 +395,50 @@ export default function AdminMemberDetail() {
           </div>
         </Form>
       </section>
+
+      {member.attendance ? (
+        <section className="admin-panel member-history-panel" aria-labelledby="member-attendance-title">
+          <div className="admin-panel-heading">
+            <div>
+              <p className="eyebrow">PARTICIPATION</p>
+              <h2 id="member-attendance-title">Attendance history</h2>
+            </div>
+            <span className="admin-count">
+              {member.attendance.rate === null
+                ? "No finalized sessions"
+                : `${member.attendance.rate}% attendance`}
+            </span>
+          </div>
+          <p className="admin-muted">
+            Present {member.attendance.counts.present} · Late {member.attendance.counts.late} · Absent{" "}
+            {member.attendance.counts.absent} · Excused {member.attendance.counts.excused}. The rate covers
+            finalized sessions only; excused absences are not counted against the member.
+          </p>
+          {member.attendance.sessions.length === 0 ? (
+            <p className="admin-muted">This member has not been on any session roster yet.</p>
+          ) : (
+            <ol className="member-history-list">
+              {member.attendance.sessions.map((entry) => (
+                <li key={entry.session_id}>
+                  <span className="member-history-marker" aria-hidden="true" />
+                  <div className="member-history-content">
+                    <div className="member-history-topline">
+                      <strong>
+                        <Link to={`/admin/attendance/${encodeURIComponent(entry.session_id)}`}>{entry.title}</Link>
+                      </strong>
+                      <time dateTime={entry.scheduled_start}>{formatClubDateTime(entry.scheduled_start)}</time>
+                    </div>
+                    <p>
+                      {entry.type_label} · {entry.status}
+                      {entry.session_status === "open" ? " (session still open)" : ""}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
+      ) : null}
 
       <section className="admin-panel member-history-panel">
         <div className="admin-panel-heading">

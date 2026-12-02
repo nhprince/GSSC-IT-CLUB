@@ -46,7 +46,7 @@ The D1 binding exists only in `env.preview.d1_databases`. The local emulator bin
 
 The old Cloudflare Pages project `ahama-academi` and its database `ahama-db-anti` were deleted at the user's explicit request. The application repository `nhprince/ahama-academi-anti` was left untouched. The connected account has 10 of 10 D1 database slots occupied after creating the replacement preview database.
 
-Migrations `0001`–`0005` are registered in the remote preview database. Phase 3 migration `0004_canonical_member_roster.sql` and SEC-002 migration `0005_platform_owner_bootstrap.sql` have been applied from reviewed feature branches. The canonical roster, import-batch, status-history, and directory-profile tables exist and are empty. The owner-challenge table exists and is empty; there are zero users, sessions, owners, and challenges in preview. No legacy registrations or real member records have been imported. The reviewed CSV-import migration `0006` is under development and has not been applied remotely.
+Migrations `0001`–`0006` are registered in the remote preview database (verified directly against Cloudflare D1 on December 1, 2026: 20 tables, zero users, zero members). Phase 3 migration `0004_canonical_member_roster.sql` and SEC-002 migration `0005_platform_owner_bootstrap.sql` have been applied from reviewed feature branches. The canonical roster, import-batch, status-history, and directory-profile tables exist and are empty. The owner-challenge table exists and is empty; there are zero users, sessions, owners, and challenges in preview. No legacy registrations or real member records have been imported. Migration `0006` (reviewed CSV import) is applied.
 
 ## Preview deployment
 
@@ -103,7 +103,7 @@ See [the Platform Owner bootstrap and recovery runbook](../docs/PLATFORM-OWNER-R
 
 ## Reviewed CSV import
 
-MEM-002 CSV dry-run/commit services are merged in PR #10 and migration `0006` is applied to preview. The dry-run holds uploaded bytes only in Worker memory and stores only a checksum, numeric column indexes, a generic source label, expiry, counts, and error-code summary. Commit requires the exact reviewed checksum, explicit confirmation and reason, fresh duplicate/reconciliation checks, and one bounded D1 batch for batch state, member rows, status history, and audit events. Any rejected row blocks the entire import. The service limit is 25 rows per batch and previews expire after 24 hours. No upload route or CSV review UI is exposed yet.
+MEM-002 CSV dry-run/commit services are merged in PR #10 and migration `0006` is applied to preview. The dry-run holds uploaded bytes only in Worker memory and stores only a checksum, numeric column indexes, a generic source label, expiry, counts, and error-code summary. Commit requires the exact reviewed checksum, explicit confirmation and reason, fresh duplicate/reconciliation checks, and one bounded D1 batch for batch state, member rows, status history, and audit events. Any rejected row blocks the entire import. The service limit is 25 rows per batch and previews expire after 24 hours. The authenticated upload and review UI at `/admin/members/import` (`members.manage` required) is complete on its feature branch.
 
 ## Routes
 
@@ -112,7 +112,8 @@ MEM-002 CSV dry-run/commit services are merged in PR #10 and migration `0006` is
 - `/api/auth/*` — Better Auth resource route
 - `/admin/members` — verified-session, `members.manage`-guarded administrative roster list/search
 - `/admin/members/new` — reviewed manual member creation, requiring `members.manage` and explicit confirmation of an already-made club decision
-- `/admin/members/:memberId` — audited administrative member detail, status history, and reason-required status-change action
+- `/admin/members/import` — reviewed CSV upload, column mapping, dry-run review and confirmed commit
+- `/admin/members/:memberId` — audited administrative member detail, status history, reason-required status change, and reason-required profile editing (display name, department, session)
 
 ## Quality checks
 
@@ -130,3 +131,16 @@ npm run build
 - Audit history is append-only and is never included in automated cleanup.
 - A separate production platform database will be required before production cutover.
 - Do not delete or repurpose another application's resources without explicit retirement approval.
+
+## Attendance (Phase 4)
+
+Migration `0007_attendance.sql` adds attendance sessions, frozen roster snapshots, a current-status row per session/member, and an append-only event history (enforced by triggers). It also adds the `attendance.read`, `attendance.reopen` and `attendance.export` permissions and maps them to the President, Vice President and Attendance In-Charge roles.
+
+Routes (all require a verified account and the matching permission, checked on the server):
+
+- `/admin/attendance` — open a session and list recent registers (`attendance.read`, `attendance.create`)
+- `/admin/attendance/:sessionId` — the register: one-tap marking (`attendance.mark`), reconcile and finalize (`attendance.finalize`), post-close override (`attendance.override`), reopen (`attendance.reopen`), change history, print view
+- `/admin/attendance/:sessionId/export` — CSV download (`attendance.export`, audited)
+
+Behaviour worth knowing: marks are idempotent per request id; finalization refuses a stale preview and turns every unmarked member into absent with its own history event; overrides and reopens never rewrite history. Times are entered and shown in Bangladesh time and stored as UTC. After merging, apply the migration with `npm run db:migrate:preview` before deploying the preview Worker.
+

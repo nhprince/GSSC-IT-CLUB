@@ -102,6 +102,12 @@ export default function AdminMembers() {
           <p>Canonical membership records. Applicants and unapproved submissions are not shown here.</p>
         </div>
         <div className="admin-heading-actions">
+          <Link className="button button-secondary admin-import-link" to="/admin/attendance">
+            Attendance
+          </Link>
+          <Link className="button button-secondary admin-import-link" to="/admin/members/import">
+            Import CSV
+          </Link>
           <Link className="button button-primary admin-add-member-link" to="/admin/members/new">
             Add member <span aria-hidden="true">＋</span>
           </Link>

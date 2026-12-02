@@ -1135,3 +1135,581 @@ a {
     justify-content: flex-start;
   }
 }
+
+
+.admin-import-link {
+  margin-bottom: 4px;
+}
+
+.member-import-panel {
+  max-width: 1100px;
+}
+
+.member-import-form {
+  display: grid;
+  gap: 22px;
+  margin-top: 18px;
+}
+
+.member-import-file {
+  display: grid;
+  gap: 8px;
+  padding: 17px;
+  border: 1px dashed #d7c6bf;
+  border-radius: 10px;
+  background: #fdfaf9;
+}
+
+.member-import-file > span {
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.member-import-file > span i,
+.member-import-commit label i {
+  color: var(--color-primary);
+  font-style: normal;
+}
+
+.member-import-file input {
+  width: 100%;
+  color: var(--color-text);
+  font-size: 12px;
+}
+
+.member-import-file small {
+  color: var(--color-muted);
+  font-size: 10px;
+}
+
+.member-import-mapping {
+  display: grid;
+  gap: 18px;
+  padding-top: 8px;
+}
+
+.member-import-mapping h3,
+.member-import-errors h3 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 650 18px var(--font-display);
+}
+
+.member-import-mapping .eyebrow,
+.member-import-commit .eyebrow {
+  margin: 0 0 7px;
+  font-size: 9px;
+}
+
+.member-import-mapping select {
+  width: 100%;
+  height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-text);
+  font: 12px var(--font-body);
+}
+
+.member-import-mapping label > span {
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.member-import-mapping label > span i {
+  color: var(--color-primary);
+  font-style: normal;
+}
+
+.member-import-preview {
+  display: grid;
+  gap: 18px;
+  padding-top: 25px;
+  border-top: 1px solid var(--color-border);
+}
+
+.member-import-preview .admin-panel-heading {
+  margin-bottom: 0;
+}
+
+.member-import-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.member-import-stats > div {
+  display: grid;
+  gap: 5px;
+  padding: 15px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: #fdfaf9;
+}
+
+.member-import-stats strong {
+  color: var(--color-ink);
+  font: 700 26px/1 var(--font-display);
+}
+
+.member-import-stats span {
+  color: var(--color-muted);
+  font: 10px "IBM Plex Mono", ui-monospace, monospace;
+  text-transform: uppercase;
+}
+
+.member-import-checksum {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 10px;
+  overflow-wrap: anywhere;
+}
+
+.member-import-checksum code {
+  color: var(--color-text);
+  font-size: 10px;
+}
+
+.member-import-errors {
+  padding: 15px;
+  border: 1px solid #ead2ce;
+  border-radius: 9px;
+  background: #fcf1ef;
+}
+
+.member-import-errors ul {
+  display: grid;
+  gap: 7px;
+  padding-left: 19px;
+  margin: 12px 0 0;
+  color: #843e35;
+  font-size: 11px;
+}
+
+.member-import-commit {
+  display: grid;
+  gap: 14px;
+  padding: 17px;
+  border: 1px solid #d5e2d6;
+  border-radius: 10px;
+  background: #f6faf6;
+}
+
+.member-import-commit > label:not(.member-decision-confirmation) {
+  display: grid;
+  gap: 7px;
+  color: var(--color-text);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.member-import-commit textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 11px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--color-text);
+  font: 13px var(--font-body);
+  resize: vertical;
+}
+
+.member-import-commit .member-decision-confirmation {
+  border-color: #d5e2d6;
+  background: #fff;
+}
+
+.member-import-committed {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid #d5e2d6;
+  border-radius: 10px;
+  background: #f6faf6;
+}
+
+.member-import-committed .eyebrow {
+  margin: 0;
+  color: #38704b;
+  font-size: 9px;
+}
+
+.member-import-committed h2 {
+  margin: 0;
+  color: var(--color-ink);
+  font: 650 21px var(--font-display);
+}
+
+.member-import-committed p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 650px) {
+  .member-import-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .member-import-stats > div {
+    grid-template-columns: auto 1fr;
+    align-items: baseline;
+  }
+}
+
+/* ---------- Attendance (Phase 4) ---------- */
+
+.attendance-create-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: end;
+}
+
+.attendance-create-form label,
+.attendance-filter-form label,
+.attendance-override-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.attendance-create-form input,
+.attendance-create-form select,
+.attendance-filter-form input,
+.attendance-filter-form select,
+.attendance-override-form input,
+.attendance-override-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.attendance-create-form .member-form-wide,
+.attendance-create-form .member-form-actions {
+  grid-column: 1 / -1;
+}
+
+.attendance-notice {
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid #bfdcc9;
+  border-radius: 8px;
+  background: #eff8f2;
+  color: #24593a;
+  font-size: 13px;
+}
+
+.attendance-session-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-session-list a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  text-decoration: none;
+}
+
+.attendance-session-list a:hover,
+.attendance-session-list a:focus-visible {
+  border-color: var(--color-primary);
+}
+
+.attendance-session-main {
+  display: grid;
+  gap: 2px;
+}
+
+.attendance-session-main small,
+.attendance-session-meta {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.attendance-session-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.attendance-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 3px 10px;
+  border: 1px solid #e8e0dc;
+  border-radius: 999px;
+  background: #f8f5f3;
+  color: #695b55;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.attendance-session-open,
+.attendance-status-present {
+  border-color: #cfe5d6;
+  background: #f0f8f2;
+  color: #2e6941;
+}
+
+.attendance-session-finalized {
+  border-color: #d9d2e8;
+  background: #f4f1fa;
+  color: #54407d;
+}
+
+.attendance-status-late {
+  border-color: #ead6b4;
+  background: #fbf4e8;
+  color: #8a5a12;
+}
+
+.attendance-status-absent {
+  border-color: #e7c8c2;
+  background: #fcf1ef;
+  color: #863d34;
+}
+
+.attendance-status-excused {
+  border-color: #cddcec;
+  background: #eff5fb;
+  color: #2f5d8a;
+}
+
+.attendance-counts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.attendance-count {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+  text-decoration: none;
+}
+
+.attendance-count strong {
+  font-family: var(--font-display);
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.attendance-count span {
+  font-size: 12px;
+  color: var(--color-muted);
+}
+
+.attendance-filter-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  margin: 0 0 14px;
+}
+
+.attendance-filter-form label {
+  flex: 1 1 200px;
+}
+
+.attendance-roster {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-row {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-left-width: 4px;
+  border-radius: 11px;
+  background: var(--color-surface);
+}
+
+.attendance-row[data-status="present"] { border-left-color: #2e6941; }
+.attendance-row[data-status="late"] { border-left-color: #b8862e; }
+.attendance-row[data-status="absent"] { border-left-color: #863d34; }
+.attendance-row[data-status="excused"] { border-left-color: #2f5d8a; }
+
+.attendance-row-person {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.attendance-row-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+.attendance-row-state small {
+  color: var(--color-muted);
+}
+
+.attendance-actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(78px, 1fr));
+  gap: 8px;
+}
+
+.attendance-action {
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.attendance-action:hover:not(:disabled) { border-color: var(--color-primary); }
+.attendance-action:disabled { opacity: 0.6; cursor: progress; }
+
+.attendance-action[aria-pressed="true"].attendance-action-present { background: #2e6941; border-color: #2e6941; color: #fff; }
+.attendance-action[aria-pressed="true"].attendance-action-late { background: #b8862e; border-color: #b8862e; color: #fff; }
+.attendance-action[aria-pressed="true"].attendance-action-absent { background: #863d34; border-color: #863d34; color: #fff; }
+.attendance-action[aria-pressed="true"].attendance-action-excused { background: #2f5d8a; border-color: #2f5d8a; color: #fff; }
+
+.attendance-action-undo {
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.attendance-row-error {
+  margin: 0;
+  padding: 8px 10px;
+  border: 1px solid #e7c8c2;
+  border-radius: 8px;
+  background: #fcf1ef;
+  color: #863d34;
+  font-size: 12px;
+}
+
+.attendance-override summary {
+  cursor: pointer;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.attendance-override-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  align-items: end;
+  margin-top: 10px;
+}
+
+.attendance-reconcile ul {
+  display: grid;
+  gap: 6px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.attendance-reconcile li {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+}
+
+.attendance-reconcile .attendance-reconcile-warning {
+  border-color: #ead6b4;
+  background: #fbf4e8;
+  color: #8a5a12;
+}
+
+@media (max-width: 640px) {
+  .attendance-create-form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .attendance-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .attendance-row-state {
+    margin-left: 0;
+  }
+}
+
+/* Print-friendly register: also the manual fallback if the service is unreachable. */
+@media print {
+  .attendance-shell .topbar,
+  .attendance-shell .admin-breadcrumb,
+  .attendance-shell .admin-heading-actions,
+  .attendance-shell .attendance-filter-form,
+  .attendance-shell .attendance-actions,
+  .attendance-shell .attendance-override,
+  .attendance-shell .admin-bottom-actions,
+  .attendance-shell .footer,
+  .attendance-shell .attendance-notice,
+  .attendance-shell section.admin-panel:not(.attendance-roster-panel) {
+    display: none !important;
+  }
+
+  .attendance-shell .admin-panel,
+  .attendance-shell .attendance-row {
+    border-color: #999;
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .attendance-shell .attendance-roster {
+    gap: 0;
+  }
+
+  .attendance-shell .attendance-row {
+    border-radius: 0;
+    border-width: 0 0 1px;
+    padding: 8px 0;
+  }
+
+  .attendance-shell .attendance-row::after {
+    content: "Signature: ______________________";
+    color: #555;
+    font-size: 12px;
+  }
+}
