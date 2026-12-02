@@ -12,4 +12,7 @@ export default [
   route("admin/members/new", "routes/admin.members.new.tsx"),
   route("admin/members/import", "routes/admin.members.import.tsx"),
   route("admin/members/:memberId", "routes/admin.member-detail.tsx"),
+  route("admin/attendance", "routes/admin.attendance.tsx"),
+  route("admin/attendance/:sessionId", "routes/admin.attendance.session.tsx"),
+  route("admin/attendance/:sessionId/export", "routes/admin.attendance.export.ts"),
 ] satisfies RouteConfig;

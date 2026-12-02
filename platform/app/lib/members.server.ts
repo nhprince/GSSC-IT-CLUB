@@ -272,7 +272,7 @@ export async function changeClubMemberStatus(
           changed_by_user_id, change_source, changed_at
         )
         SELECT ?, ?, ?, ?, ?, ?, 'manual', ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM club_members
           WHERE id = ?
             AND membership_status = ?
@@ -299,7 +299,7 @@ export async function changeClubMemberStatus(
           id, actor_user_id, event_key, target_type, target_id, reason, metadata_json
         )
         SELECT ?, ?, 'members.status_changed', 'club_member', ?, ?, ?
-        WHERE EXISTS (
+        WHERE changes() = 1 AND EXISTS (
           SELECT 1 FROM club_members
           WHERE id = ?
             AND membership_status = ?
@@ -333,4 +333,105 @@ export async function changeClubMemberStatus(
     membershipStatus: input.membershipStatus,
     changedAt: now,
   };
+}
+
+export interface UpdateClubMemberProfileInput {
+  displayName: string;
+  department?: string | null;
+  academicSession?: string | null;
+  reason: string;
+  /** The `updated_at` value the editor loaded; guards against lost updates. */
+  expectedUpdatedAt: string;
+}
+
+/**
+ * Edits the non-lifecycle profile fields of a canonical member. The member
+ * number, join date, provenance and membership status are immutable here;
+ * status moves only through `changeClubMemberStatus`. The update and its audit
+ * event commit in one D1 batch. The audit record stores only the names of the
+ * changed fields, never the values.
+ */
+export async function updateClubMemberProfile(
+  db: D1Database,
+  actorUserId: string,
+  memberId: string,
+  input: UpdateClubMemberProfileInput,
+) {
+  await requirePermission(db, actorUserId, "members.manage");
+
+  const displayName = requiredText(input.displayName, "Display name", 120);
+  const department = optionalText(input.department, "Department", 80);
+  const academicSession = optionalText(input.academicSession, "Academic session", 40);
+  const reason = requiredText(input.reason, "Reason", 500);
+
+  const current = await db
+    .prepare(
+      `SELECT display_name, department, academic_session, updated_at
+       FROM club_members WHERE id = ? LIMIT 1`,
+    )
+    .bind(memberId)
+    .first<{
+      display_name: string;
+      department: string | null;
+      academic_session: string | null;
+      updated_at: string;
+    }>();
+
+  if (!current) throw new MemberNotFoundError();
+  if (current.updated_at !== input.expectedUpdatedAt) throw new MemberConflictError();
+
+  const changedFields: string[] = [];
+  if (current.display_name !== displayName) changedFields.push("display_name");
+  if (current.department !== department) changedFields.push("department");
+  if (current.academic_session !== academicSession) changedFields.push("academic_session");
+  if (changedFields.length === 0) {
+    throw new MemberConflictError("No profile fields were changed.");
+  }
+
+  const now = new Date().toISOString();
+  const auditEventId = crypto.randomUUID();
+
+  const results = await db.batch([
+    db
+      .prepare(
+        `UPDATE club_members
+         SET display_name = ?, department = ?, academic_session = ?,
+             updated_at = ?, updated_by_user_id = ?
+         WHERE id = ? AND updated_at = ?`,
+      )
+      .bind(
+        displayName,
+        department,
+        academicSession,
+        now,
+        actorUserId,
+        memberId,
+        input.expectedUpdatedAt,
+      ),
+    db
+      .prepare(
+        `INSERT INTO audit_events (
+          id, actor_user_id, event_key, target_type, target_id, reason, metadata_json
+        )
+        SELECT ?, ?, 'members.profile_updated', 'club_member', ?, ?, ?
+        WHERE changes() = 1 AND EXISTS (
+          SELECT 1 FROM club_members
+          WHERE id = ? AND updated_at = ? AND updated_by_user_id = ?
+        )`,
+      )
+      .bind(
+        auditEventId,
+        actorUserId,
+        memberId,
+        reason,
+        JSON.stringify({ changedFields }),
+        memberId,
+        now,
+        actorUserId,
+      ),
+  ]);
+
+  if (results[0]?.meta?.changes !== 1) throw new MemberConflictError();
+
+  return { memberId, changedFields, updatedAt: now };
 }

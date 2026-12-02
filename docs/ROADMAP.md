@@ -110,8 +110,8 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 - [x] Keep legacy registration tables and D1 completely untouched. (PR #8 merged; preview migration applied with no imported records.)
 - [ ] Populate the initial roster only from an officer-reviewed current member list using manual entry or validated CSV import.
 - [x] Add authenticated administrative list/search/detail pages (PR #11).
-- [ ] Complete review/CI for manual member creation with explicit decision confirmation and reason-required status-change actions (`feat/mem-002-roster-mutations`).
-- [ ] Add the authenticated CSV upload/review UI and general member profile editing.
+- [x] Manual member creation with explicit decision confirmation and reason-required status-change actions (PR #12).
+- [x] Authenticated CSV upload/review UI (`feat/mem-002-csv-import-ui`) and audited, reason-required member profile editing.
 - [x] Merge and preview-validate the reviewed CSV dry-run/commit service (PR #10; 25-row bounded batches, 24-hour expiry, checksum-bound review, row-level validation).
 - [ ] Never bulk-import every legacy registration row as an active member.
 - [x] Add membership states: active, suspended, resigned, expired, and alumni.
@@ -138,6 +138,11 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 ## Phase 4 — Attendance and participation management
 
 **Outcome:** A comprehensive attendance module for all club activities, not just a one-off emergency register.
+
+**Implementation status (ATT-001):** Built and tested. Migration `0007_attendance.sql`; services in `app/lib/attendance.server.ts`; screens at `/admin/attendance` and `/admin/attendance/:sessionId`; CSV at `/admin/attendance/:sessionId/export`.
+
+- Done: all twelve seeded session types; roster snapshot of active canonical members (applicants excluded by construction); scoped audiences at the service layer; unique session/member records; idempotent one-tap marking with saved/saving/failed states; undo/correction while open; reconciliation preview with stale-preview refusal; unmarked-to-absent on finalization; reason-required overrides after closure; separately permissioned and audited reopen; member attendance history and rate; session change history; CSV export (formula-injection safe, audited); print-friendly register; append-only history enforced by database triggers.
+- Open: admin UI for custom session types (the table is data-driven today; new types are added by migration); a member picker for scoped audiences in the UI; per-assignment scoping of `attendance.mark` to a session's in-charge; an offline tap queue (the print view is the manual fallback); real-browser mobile testing of the one-tap flow.
 
 ### Session types
 - Regular and executive meetings.
