@@ -318,6 +318,38 @@ export default function AdminApplicationDetail() {
         ) : null}
       </section>
 
+      {detail.privateVisible ? (
+        <section className="admin-panel" aria-labelledby="photos-title">
+          <p className="eyebrow">PHOTOS AND DOCUMENTS</p>
+          <h2 id="photos-title">Applicant images</h2>
+          {detail.media.length === 0 ? (
+            <p className="admin-muted">No photos are on file for this application.</p>
+          ) : (
+            <div className="application-media-grid">
+              {detail.media.map((item) => {
+                const href = `/admin/applications/${encodeURIComponent(application.id)}/media/${item.kind}`;
+                return (
+                  <figure key={item.kind}>
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      <img
+                        src={href}
+                        alt={item.kind === "profile_photo" ? "Applicant profile photo" : "Applicant ID document"}
+                        loading="lazy"
+                        width={180}
+                      />
+                    </a>
+                    <figcaption>
+                      {item.kind === "profile_photo" ? "Profile photo" : "ID document"} · {Math.round(item.byte_size / 1024)} KB
+                    </figcaption>
+                  </figure>
+                );
+              })}
+            </div>
+          )}
+          <p className="admin-muted">Each view of a photo or ID document is recorded in the audit log.</p>
+        </section>
+      ) : null}
+
       {capabilities.review ? (
         <section className="admin-panel" aria-labelledby="actions-title">
           <div className="admin-panel-heading">
@@ -488,7 +520,7 @@ export default function AdminApplicationDetail() {
 
       <footer className="footer">
         <span>GSSC IT Club · Restricted applicant data</span>
-        <span>Access is audited</span>
+        <span>Photo access is audited</span>
       </footer>
     </main>
   );
