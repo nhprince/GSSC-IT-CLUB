@@ -144,3 +144,23 @@ Routes (all require a verified account and the matching permission, checked on t
 
 Behaviour worth knowing: marks are idempotent per request id; finalization refuses a stale preview and turns every unmarked member into absent with its own history event; overrides and reopens never rewrite history. Times are entered and shown in Bangladesh time and stored as UTC. After merging, apply the migration with `npm run db:migrate:preview` before deploying the preview Worker.
 
+## Applications and admission (Phase 5)
+
+Migration `0008_applications.sql` adds applications, an append-only application history, a permanent member-number counter and allocation record, and the application-to-member link. It also adds the Membership Officer role (read and review, never decide).
+
+Routes (verified account plus the matching permission, checked on the server):
+
+- `/admin/applications` — queue with status tabs, search and pagination (`applications.read`)
+- `/admin/applications/:applicationId` — application detail, review actions (`applications.review`), and the final decision (`applications.approve`)
+
+Behaviour worth knowing:
+
+- Applicants are not members. Only **Approve & activate** creates a member, in one atomic and idempotent step: a retried or concurrent approval can never create a second member.
+- Member numbers look like `GSSC-0001`. They come from one counter and every issued number is recorded permanently, so numbers can be skipped (for example, when a manually created member already holds the next one) but are never reused.
+- Student ID or email matching an already-approved application blocks approval unless an approver overrides it with a written note. A shared phone number only warns.
+- Date of birth, blood group, addresses, guardian details and phone are hidden from users who can read applications but not review or approve them.
+- Receipt-email status is tracked separately and never implies an admission decision.
+- Approving an application directly from "submitted" or "info requested" requires a note, because review was skipped or information is outstanding.
+
+After merging, apply the migration with `npm run db:migrate:preview` before deploying the preview Worker. No public submission route exists yet; applications currently arrive through the legacy migration (next slice) or officer entry through the service layer.
+

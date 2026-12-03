@@ -1713,3 +1713,111 @@ a {
     font-size: 12px;
   }
 }
+
+/* ---------- Applications (Phase 5) ---------- */
+
+.application-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0 0 18px;
+}
+
+.application-tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.application-tabs a[aria-current="page"] {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.application-tabs strong {
+  font-size: 12px;
+  opacity: 0.85;
+}
+
+.application-status-submitted { border-color: #cddcec; background: #eff5fb; color: #2f5d8a; }
+.application-status-under_review { border-color: #ead6b4; background: #fbf4e8; color: #8a5a12; }
+.application-status-info_requested { border-color: #e4d3ea; background: #f8f1fb; color: #6b3f80; }
+.application-status-recommended { border-color: #d9d2e8; background: #f4f1fa; color: #54407d; }
+.application-status-approved { border-color: #cfe5d6; background: #f0f8f2; color: #2e6941; }
+.application-status-rejected { border-color: #e7c8c2; background: #fcf1ef; color: #863d34; }
+.application-status-withdrawn { border-color: #e1dcd8; background: #f6f3f1; color: #6b605a; }
+
+.application-pager {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.application-actions-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.application-action-form {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  padding: 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+}
+
+.application-action-form h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.application-action-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-muted);
+}
+
+.application-action-form textarea,
+.application-action-form select {
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.application-checkbox {
+  display: flex !important;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.application-duplicates {
+  border-color: #ead6b4;
+  background: #fbf4e8;
+}
+
+.application-duplicates ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
