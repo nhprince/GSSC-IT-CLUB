@@ -1821,3 +1821,29 @@ a {
   padding: 0;
   list-style: none;
 }
+
+.application-media-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin: 14px 0;
+}
+
+.application-media-grid figure {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+
+.application-media-grid img {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+}
+
+.application-media-grid figcaption {
+  font-size: 12px;
+  color: var(--color-muted);
+}

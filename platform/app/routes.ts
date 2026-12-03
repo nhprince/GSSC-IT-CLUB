@@ -14,6 +14,7 @@ export default [
   route("admin/members/:memberId", "routes/admin.member-detail.tsx"),
   route("admin/applications", "routes/admin.applications.tsx"),
   route("admin/applications/:applicationId", "routes/admin.applications.detail.tsx"),
+  route("admin/applications/:applicationId/media/:kind", "routes/admin.applications.media.ts"),
   route("admin/attendance", "routes/admin.attendance.tsx"),
   route("admin/attendance/:sessionId", "routes/admin.attendance.session.tsx"),
   route("admin/attendance/:sessionId/export", "routes/admin.attendance.export.ts"),

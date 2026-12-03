@@ -164,3 +164,9 @@ Behaviour worth knowing:
 
 After merging, apply the migration with `npm run db:migrate:preview` before deploying the preview Worker. No public submission route exists yet; applications currently arrive through the legacy migration (next slice) or officer entry through the service layer.
 
+## Application media and legacy import (ADM-002)
+
+Migration `0009_application_media_legacy_import.sql` adds immutable, checksummed `application_media` rows (profile photo and ID document) and permanent `legacy_import_batches` records. Reviewers and approvers view photos at `/admin/applications/:applicationId/media/:kind`; each view verifies the stored size and checksum and is recorded in the audit log. Photos are private to reviewers and approvers.
+
+The legacy registration migration and its rules are described in `docs/LEGACY-MIGRATION.md`. After merging, apply `0009` with `npm run db:migrate:preview` and deploy the preview Worker before the import runs.
+

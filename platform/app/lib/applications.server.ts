@@ -435,11 +435,19 @@ export interface ApplicationEventRow {
   occurred_at: string;
 }
 
+export interface ApplicationMediaSummary {
+  kind: "profile_photo" | "id_document";
+  mime_type: string;
+  byte_size: number;
+}
+
 export interface ApplicationDetail {
   application: Omit<ApplicationRow, "student_id_normalized" | "email_normalized" | "phone_normalized"> & {
     interests: string[];
   };
   privateVisible: boolean;
+  /** Photos and ID documents; empty for viewers who cannot see private details. */
+  media: ApplicationMediaSummary[];
   events: ApplicationEventRow[];
   duplicates: DuplicateMatch[];
   member: { id: string; member_number: string } | null;
@@ -505,9 +513,19 @@ export async function getApplicationDetail(
     .bind(applicationId)
     .first<{ id: string; member_number: string }>();
 
+  const media = review
+    ? (
+        await db
+          .prepare("SELECT kind, mime_type, byte_size FROM application_media WHERE application_id = ? ORDER BY kind")
+          .bind(applicationId)
+          .all<ApplicationMediaSummary>()
+      ).results
+    : [];
+
   return {
     application: { ...(redacted as Omit<ApplicationRow, "student_id_normalized" | "email_normalized" | "phone_normalized">), interests },
     privateVisible: review,
+    media,
     events,
     duplicates: await findDuplicates(db, row),
     member,
@@ -969,4 +987,61 @@ export async function approveApplication(
   }
 
   throw new ApplicationConflictError("Approval could not be completed. Reload and retry.");
+}
+
+// ---------------------------------------------------------------------------
+// Applicant media
+// ---------------------------------------------------------------------------
+
+export interface ApplicationMediaFile {
+  mimeType: string;
+  bytes: Uint8Array;
+  sha256: string;
+}
+
+async function sha256Hex(bytes: Uint8Array) {
+  const digest = await crypto.subtle.digest("SHA-256", bytes as BufferSource);
+  return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * Returns one applicant image after verifying its stored size and checksum, and
+ * records the view in the audit log. Photos and ID documents are private:
+ * only reviewers and approvers may retrieve them.
+ */
+export async function getApplicationMedia(
+  db: D1Database,
+  userId: string,
+  applicationId: string,
+  kind: string,
+): Promise<ApplicationMediaFile> {
+  if (!(await canReview(db, userId))) await requirePermission(db, userId, "applications.review");
+  if (kind !== "profile_photo" && kind !== "id_document") {
+    throw new ApplicationValidationError("Choose a valid media type.");
+  }
+
+  const row = await db
+    .prepare(
+      `SELECT mime_type, byte_size, sha256, data_base64
+       FROM application_media WHERE application_id = ? AND kind = ? LIMIT 1`,
+    )
+    .bind(applicationId, kind)
+    .first<{ mime_type: string; byte_size: number; sha256: string; data_base64: string }>();
+  if (!row) throw new ApplicationNotFoundError("That photo is not on file.");
+
+  const bytes = Uint8Array.from(atob(row.data_base64), (character) => character.charCodeAt(0));
+  if (bytes.length !== row.byte_size || (await sha256Hex(bytes)) !== row.sha256) {
+    throw new Error("Stored application media failed its integrity check.");
+  }
+
+  await db
+    .prepare(
+      `INSERT INTO audit_events (
+        id, actor_user_id, event_key, target_type, target_id, reason, metadata_json
+      ) VALUES (?, ?, 'applications.media_viewed', 'application', ?, NULL, ?)`,
+    )
+    .bind(crypto.randomUUID(), userId, applicationId, JSON.stringify({ kind, sha256: row.sha256 }))
+    .run();
+
+  return { mimeType: row.mime_type, bytes, sha256: row.sha256 };
 }
