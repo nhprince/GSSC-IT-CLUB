@@ -188,6 +188,11 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 **Outcome:** New applicants move through a clear human-approved process into the active member directory.
 
+**Implementation status (ADM-001):** Built and tested. Migration `0008_applications.sql`; services in `app/lib/applications.server.ts`; screens at `/admin/applications` (queue) and `/admin/applications/:applicationId` (review and decision).
+
+- Done: applications and a permanent, append-only review history; review states (submitted, under review, info requested, recommended) with required notes where a human reason matters; rejection, withdrawal and audited reopen; the one-step **Approve & activate** batch (atomic and idempotent) that allocates a never-recycled member number, creates the canonical active member, links member and application one-to-one, and records status history, application history and an audit event; duplicate detection by student ID, email and phone (student ID or email against an already-approved application blocks admission unless an approver overrides it with a note; phone is advisory); private applicant fields (date of birth, blood group, addresses, guardian details, phone) visible only to reviewers and approvers; a new Membership Officer role that reviews and recommends but cannot decide; paginated, searchable queue; receipt-email state tracked separately from admission.
+- Open (next slices): legacy migration of the 184 existing applicant rows with media moved out of base64 (rehearse on a sanitized copy first); public submission route with spam protection and the receipt email (Phase 6 unified site and Resend); correction of submitted application data with a reason; payment and viva tracking if still required; invitations and role-appointment workflows; real-browser testing of the review screens.
+
 - Add application review states and application decision history.
 - Separate application receipt email state from approval/admission state.
 - Add duplicate detection, pagination, and scoped access to private application fields.
