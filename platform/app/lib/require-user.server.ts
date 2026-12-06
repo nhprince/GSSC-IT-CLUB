@@ -1,3 +1,5 @@
+import { redirect } from "react-router";
+
 import { createAuth } from "./auth.server";
 
 /** Authentication is checked from the current request's Better Auth session. */
@@ -18,6 +20,12 @@ export async function requireVerifiedUser(
   const userId = result?.user?.id;
 
   if (!userId) {
+    // A browser navigation goes to the sign-in page and comes back afterwards;
+    // anything else (form posts, API-style calls) gets a plain 401.
+    if (request.method === "GET" || request.method === "HEAD") {
+      const url = new URL(request.url);
+      throw redirect(`/sign-in?next=${encodeURIComponent(`${url.pathname}${url.search}`)}`);
+    }
     throw new Response("Sign in with a verified GSSC IT Club account to continue.", {
       status: 401,
       statusText: "Authentication required",

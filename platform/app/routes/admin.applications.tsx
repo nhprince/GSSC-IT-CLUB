@@ -10,6 +10,7 @@ import {
 } from "../lib/applications.shared";
 import { AuthorizationError } from "../lib/authorization.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
+import { SignOutButton } from "../components/sign-out-button";
 
 
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -75,6 +76,7 @@ export default function AdminApplications() {
           </span>
         </Link>
         <span className="admin-access-pill">RESTRICTED · MEMBERSHIP APPLICATIONS</span>
+        <SignOutButton />
       </header>
 
       <section className="admin-page-heading">

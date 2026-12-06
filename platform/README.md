@@ -170,3 +170,16 @@ Migration `0009_application_media_legacy_import.sql` adds immutable, checksummed
 
 The legacy registration migration and its rules are described in `docs/LEGACY-MIGRATION.md`. After merging, apply `0009` with `npm run db:migrate:preview` and deploy the preview Worker before the import runs.
 
+## Sign-in and account recovery (AUTH-001)
+
+Pages: `/sign-in`, `/sign-out` (POST), `/forgot-password`, and `/reset-password`. There is no self-registration; accounts are created by the operator tooling or, later, by invitation.
+
+- An unauthenticated browser that opens a protected page is redirected to `/sign-in?next=<page>` and returned there after signing in. `next` accepts only same-site relative paths; anything else falls back to `/admin/members`.
+- Wrong passwords and unknown addresses give the same message, and "forgot password" gives the same confirmation whether or not the address has an account, so addresses cannot be probed.
+- An unverified account cannot sign in; a fresh verification link is emailed instead.
+- Reset links are single-use and valid for one hour; a reset signs out the account's other sessions. A reset request that names another website as its destination is rejected.
+- The forms post to Better Auth's own handler, so its origin check and built-in limits apply, and a cross-site form post is also refused by the page itself.
+- Open: durable shared login rate limiting, and session or device management screens.
+
+Owner bootstrap note: the preview D1 binding in `wrangler.jsonc` must set `remote: true`, otherwise the bootstrap tool would open an empty local database. The tool now refuses to run without it.
+

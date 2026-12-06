@@ -107,6 +107,14 @@ async function withPreviewDatabase(task) {
     );
   }
 
+  // Without `remote: true`, wrangler silently opens an empty LOCAL database
+  // instead of the real preview one. Refuse rather than act on the wrong data.
+  if (previewDatabase.remote !== true) {
+    throw new Error(
+      "The preview D1 binding in platform/wrangler.jsonc must set remote: true so this tool talks to the real preview database. Refusing to continue.",
+    );
+  }
+
   const proxy = await getPlatformProxy({
     configPath,
     environment,
