@@ -20,6 +20,7 @@ import {
 } from "../lib/attendance.server";
 import { AuthorizationError } from "../lib/authorization.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
+import { SignOutButton } from "../components/sign-out-button";
 
 function forbidden(message: string) {
   return new Response(message, {
@@ -109,6 +110,7 @@ export default function AdminAttendance() {
           </span>
         </Link>
         <span className="admin-access-pill">RESTRICTED · ATTENDANCE</span>
+        <SignOutButton />
       </header>
 
       <section className="admin-page-heading">

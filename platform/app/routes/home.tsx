@@ -71,6 +71,9 @@ export default function Home() {
           >
             Visit current public website <span aria-hidden="true">↗</span>
           </a>
+          <a className="text-link" href="/sign-in">
+            Staff sign in
+          </a>
         </div>
       </section>
 

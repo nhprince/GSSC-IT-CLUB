@@ -6,6 +6,10 @@ import {
 
 export default [
   index("routes/home.tsx"),
+  route("sign-in", "routes/sign-in.tsx"),
+  route("sign-out", "routes/sign-out.ts"),
+  route("forgot-password", "routes/forgot-password.tsx"),
+  route("reset-password", "routes/reset-password.tsx"),
   route("healthz", "routes/health.ts"),
   route("api/auth/*", "routes/api.auth.ts"),
   route("admin/members", "routes/admin.members.tsx"),

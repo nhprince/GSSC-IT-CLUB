@@ -13,6 +13,7 @@ import {
   type ManagedMemberListResult,
 } from "../lib/member-queries.server";
 import { requireVerifiedUser } from "../lib/require-user.server";
+import { SignOutButton } from "../components/sign-out-button";
 
 function positiveInteger(value: string | null, fallback: number) {
   if (value === null || value.trim() === "") return fallback;
@@ -93,6 +94,7 @@ export default function AdminMembers() {
           </span>
         </Link>
         <span className="admin-access-pill">RESTRICTED · MEMBER OPERATIONS</span>
+        <SignOutButton />
       </header>
 
       <section className="admin-page-heading">

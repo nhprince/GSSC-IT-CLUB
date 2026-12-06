@@ -63,6 +63,8 @@ All approved authority rules are captured in [GOVERNANCE-DECISIONS.md](./GOVERNA
 
 **Outcome:** A dependable account and authority foundation used by every later module.
 
+**Implementation status (AUTH-001):** Sign-in, sign-out and password recovery pages are built and tested: `/sign-in`, `/sign-out`, `/forgot-password`, `/reset-password`. Protected pages now send an unauthenticated browser to `/sign-in` and return afterwards to the page they asked for (only same-site paths are honoured); form posts and other non-navigation requests still receive a plain 401. Accounts remain invitation or operator created; there is no self-registration. The pages call Better Auth's own handler, so its origin check, verified-email rule and built-in limits still apply. Still open: durable, shared login rate limiting (the library's default limiter is per-instance memory), session and device management, and account revocation screens.
+
 ### Merged Phase 2 foundation (PR #3)
 
 - [x] Add Better Auth as a pinned dependency and configure the native D1 adapter inside each Worker request.
