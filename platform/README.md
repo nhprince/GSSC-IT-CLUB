@@ -181,5 +181,4 @@ Pages: `/sign-in`, `/sign-out` (POST), `/forgot-password`, and `/reset-password`
 - The forms post to Better Auth's own handler, so its origin check and built-in limits apply, and a cross-site form post is also refused by the page itself.
 - Open: durable shared login rate limiting, and session or device management screens.
 
-Owner bootstrap note: the preview D1 binding in `wrangler.jsonc` must set `remote: true`, otherwise the bootstrap tool would open an empty local database. The tool now refuses to run without it.
-
+Owner bootstrap note: the committed `wrangler.jsonc` must **never** mark the preview database as `remote`. The test suite and the deploy workflow both run with `CLOUDFLARE_ENV=preview`, and a remote binding would send automated tests to the real preview data (or fail without a token). Instead, `npm run owner:bootstrap` derives a temporary remote configuration (`platform/.owner-bootstrap.wrangler.json`, git-ignored, deleted when the tool exits) so that wrangler really connects to the preview database rather than silently opening an empty local one. A test enforces that the committed config has no remote flag.

@@ -8,6 +8,7 @@ platform/.react-router/
 platform/build/
 platform/.wrangler/
 platform/worker-configuration.d.ts
+platform/.owner-bootstrap.wrangler.json
 platform/.dev.vars*
 !platform/.dev.vars.example
 platform/.env*

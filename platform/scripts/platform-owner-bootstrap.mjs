@@ -2,11 +2,12 @@
 import { createHash, randomBytes } from "node:crypto";
 import { createInterface } from "node:readline/promises";
 import { stdin, stdout } from "node:process";
-import { readFile } from "node:fs/promises";
+import { readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { getPlatformProxy } from "wrangler";
 
 import { createBootstrapAuth } from "../app/lib/auth.server.ts";
+import { derivePreviewRemoteConfig } from "../app/lib/owner-bootstrap-config.shared.ts";
 import {
   assertBootstrapEnvironment,
   completePlatformOwnerBootstrap,
@@ -97,29 +98,23 @@ async function withPreviewDatabase(task) {
 
   const configPath = fileURLToPath(new URL("../wrangler.jsonc", import.meta.url));
   const config = JSON.parse(await readFile(configPath, "utf8"));
-  const previewDatabase = config.env?.preview?.d1_databases?.find(
-    (database) => database.binding === "DB",
-  );
+  // The committed config is deliberately NOT remote (tests and deploys must never
+  // reach the real database). Derive a temporary remote copy for this run only.
+  const derived = derivePreviewRemoteConfig(config, expectedDatabaseId);
+  const derivedPath = fileURLToPath(new URL("../.owner-bootstrap.wrangler.json", import.meta.url));
+  await writeFile(derivedPath, JSON.stringify(derived, null, 2), { mode: 0o600 });
 
-  if (previewDatabase?.database_id !== expectedDatabaseId) {
-    throw new Error(
-      "The preview D1 binding in platform/wrangler.jsonc does not match the dedicated GSSC preview database. Refusing to continue.",
-    );
+  let proxy;
+  try {
+    proxy = await getPlatformProxy({
+      configPath: derivedPath,
+      environment,
+      remoteBindings: true,
+    });
+  } catch (error) {
+    await rm(derivedPath, { force: true });
+    throw error;
   }
-
-  // Without `remote: true`, wrangler silently opens an empty LOCAL database
-  // instead of the real preview one. Refuse rather than act on the wrong data.
-  if (previewDatabase.remote !== true) {
-    throw new Error(
-      "The preview D1 binding in platform/wrangler.jsonc must set remote: true so this tool talks to the real preview database. Refusing to continue.",
-    );
-  }
-
-  const proxy = await getPlatformProxy({
-    configPath,
-    environment,
-    remoteBindings: true,
-  });
 
   try {
     assertBootstrapEnvironment(environment, proxy.env.APP_ENV);
@@ -132,6 +127,7 @@ async function withPreviewDatabase(task) {
     return await task(proxy.env);
   } finally {
     await proxy.dispose();
+    await rm(derivedPath, { force: true });
   }
 }
 
